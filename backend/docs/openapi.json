@@ -1,0 +1,1660 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CancerSense AI API",
+    "description": "**Don't Just Predict. Explain.**\n\nEducational research prototype trained on the UCI Wisconsin Diagnostic Breast Cancer dataset. **Not a medical device and not for clinical use.**",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Service health and readiness",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/model-info": {
+      "get": {
+        "tags": [
+          "Models"
+        ],
+        "summary": "Models, features and training setup",
+        "operationId": "model_info_model_info_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Model artifacts not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/model-performance": {
+      "get": {
+        "tags": [
+          "Models"
+        ],
+        "summary": "Actual evaluation metrics (training CV + held-out test set)",
+        "operationId": "model_performance_model_performance_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Model artifacts not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/feature-importance": {
+      "get": {
+        "tags": [
+          "Explainability"
+        ],
+        "summary": "Global SHAP feature importance (precomputed on training data)",
+        "operationId": "feature_importance_feature_importance_get",
+        "parameters": [
+          {
+            "name": "model",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "logistic_regression",
+                    "random_forest",
+                    "svm"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Defaults to the primary model",
+              "title": "Model"
+            },
+            "description": "Defaults to the primary model"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Model artifacts not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/predict": {
+      "post": {
+        "tags": [
+          "Prediction"
+        ],
+        "summary": "Research classification with calibrated probability, uncertainty and OOD checks",
+        "operationId": "predict_endpoint_predict_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PredictRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Model artifacts not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/compare-models": {
+      "post": {
+        "tags": [
+          "Prediction"
+        ],
+        "summary": "Run all three models and report agreement",
+        "operationId": "compare_endpoint_compare_models_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompareRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompareResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Model artifacts not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/explain": {
+      "post": {
+        "tags": [
+          "Explainability"
+        ],
+        "summary": "SHAP explanation of one prediction",
+        "operationId": "explain_endpoint_explain_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExplainRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExplainResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Model artifacts not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chat": {
+      "post": {
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "CancerSense Assistant (educational; cannot alter predictions)",
+        "operationId": "chat_endpoint_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/report": {
+      "post": {
+        "tags": [
+          "Report"
+        ],
+        "summary": "Download a PDF research report for one sample",
+        "operationId": "report_endpoint_report_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "PDF report",
+            "content": {
+              "application/pdf": {}
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Model artifacts not available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Agreement": {
+        "properties": {
+          "all_agree": {
+            "type": "boolean",
+            "title": "All Agree"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "all_agree",
+              "disagree"
+            ],
+            "title": "Status"
+          },
+          "consensus_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consensus Class"
+          },
+          "probability_malignant_range": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Probability Malignant Range"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "all_agree",
+          "status",
+          "consensus_class",
+          "probability_malignant_range",
+          "note"
+        ],
+        "title": "Agreement"
+      },
+      "ChatRequest": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Message",
+            "examples": [
+              "What does a SHAP value mean?"
+            ]
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/ChatTurn"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "History",
+            "description": "Previous turns (optional; the server is stateless)."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "ChatRequest"
+      },
+      "ChatResponse": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "knowledge_base",
+              "llm"
+            ],
+            "title": "Mode"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "matched_topics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Matched Topics"
+          },
+          "safety_flags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Safety Flags"
+          },
+          "suggested_questions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Suggested Questions"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answer",
+          "mode",
+          "sources",
+          "matched_topics",
+          "safety_flags",
+          "suggested_questions",
+          "disclaimer"
+        ],
+        "title": "ChatResponse"
+      },
+      "ChatTurn": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Content"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "ChatTurn"
+      },
+      "ClassConsistency": {
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "agrees_with_prediction": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agrees With Prediction"
+          },
+          "distance_to_benign": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance To Benign"
+          },
+          "distance_to_malignant": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance To Malignant"
+          },
+          "closer_class": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "Benign",
+                  "Malignant"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closer Class"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          },
+          "limitations": {
+            "type": "string",
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "available",
+          "agrees_with_prediction",
+          "distance_to_benign",
+          "distance_to_malignant",
+          "closer_class",
+          "message",
+          "evidence",
+          "limitations"
+        ],
+        "title": "ClassConsistency"
+      },
+      "CompareRequest": {
+        "properties": {
+          "features": {
+            "$ref": "#/components/schemas/Features"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "features"
+        ],
+        "title": "CompareRequest"
+      },
+      "CompareResponse": {
+        "properties": {
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/ModelVote"
+            },
+            "type": "array",
+            "title": "Models"
+          },
+          "agreement": {
+            "$ref": "#/components/schemas/Agreement"
+          },
+          "primary_model": {
+            "type": "string",
+            "title": "Primary Model"
+          },
+          "out_of_distribution": {
+            "$ref": "#/components/schemas/OODResult"
+          },
+          "class_consistency": {
+            "$ref": "#/components/schemas/ClassConsistency"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "models",
+          "agreement",
+          "primary_model",
+          "out_of_distribution",
+          "class_consistency",
+          "warnings",
+          "disclaimer"
+        ],
+        "title": "CompareResponse"
+      },
+      "Contribution": {
+        "properties": {
+          "feature": {
+            "type": "string",
+            "title": "Feature"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "shap_value": {
+            "type": "number",
+            "title": "Shap Value"
+          },
+          "abs_shap_value": {
+            "type": "number",
+            "title": "Abs Shap Value"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "toward_malignant",
+              "toward_benign",
+              "neutral"
+            ],
+            "title": "Direction"
+          }
+        },
+        "type": "object",
+        "required": [
+          "feature",
+          "display_name",
+          "value",
+          "shap_value",
+          "abs_shap_value",
+          "direction"
+        ],
+        "title": "Contribution"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "type": "string",
+            "title": "Error"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "details": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Details",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "error",
+          "message"
+        ],
+        "title": "ErrorResponse"
+      },
+      "ExplainRequest": {
+        "properties": {
+          "features": {
+            "$ref": "#/components/schemas/Features"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "logistic_regression",
+                  "random_forest",
+                  "svm"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model",
+            "description": "Model to use; defaults to the primary model."
+          },
+          "top_k": {
+            "type": "integer",
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Top K",
+            "description": "Number of top contributions to return.",
+            "default": 10
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "features"
+        ],
+        "title": "ExplainRequest"
+      },
+      "ExplainResponse": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "model_display_name": {
+            "type": "string",
+            "title": "Model Display Name"
+          },
+          "explainer": {
+            "type": "string",
+            "title": "Explainer"
+          },
+          "output_space": {
+            "type": "string",
+            "title": "Output Space"
+          },
+          "base_value": {
+            "type": "number",
+            "title": "Base Value"
+          },
+          "model_output": {
+            "type": "number",
+            "title": "Model Output"
+          },
+          "additivity_check": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Additivity Check"
+          },
+          "prediction": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Prediction"
+          },
+          "top_contributions": {
+            "items": {
+              "$ref": "#/components/schemas/Contribution"
+            },
+            "type": "array",
+            "title": "Top Contributions"
+          },
+          "other_features_sum": {
+            "type": "number",
+            "title": "Other Features Sum"
+          },
+          "all_contributions": {
+            "items": {
+              "$ref": "#/components/schemas/Contribution"
+            },
+            "type": "array",
+            "title": "All Contributions"
+          },
+          "chart": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Chart"
+          },
+          "interpretation_notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Interpretation Notes"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "model_display_name",
+          "explainer",
+          "output_space",
+          "base_value",
+          "model_output",
+          "additivity_check",
+          "prediction",
+          "top_contributions",
+          "other_features_sum",
+          "all_contributions",
+          "chart",
+          "interpretation_notes",
+          "disclaimer"
+        ],
+        "title": "ExplainResponse"
+      },
+      "Features": {
+        "properties": {
+          "radius_mean": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Radius Mean",
+            "description": "radius (mean)",
+            "examples": [
+              17.99
+            ]
+          },
+          "texture_mean": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Texture Mean",
+            "description": "texture (mean)",
+            "examples": [
+              10.38
+            ]
+          },
+          "perimeter_mean": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Perimeter Mean",
+            "description": "perimeter (mean)",
+            "examples": [
+              122.8
+            ]
+          },
+          "area_mean": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Area Mean",
+            "description": "area (mean)",
+            "examples": [
+              1001.0
+            ]
+          },
+          "smoothness_mean": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Smoothness Mean",
+            "description": "smoothness (mean)",
+            "examples": [
+              0.1184
+            ]
+          },
+          "compactness_mean": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Compactness Mean",
+            "description": "compactness (mean)",
+            "examples": [
+              0.2776
+            ]
+          },
+          "concavity_mean": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Concavity Mean",
+            "description": "concavity (mean)",
+            "examples": [
+              0.3001
+            ]
+          },
+          "concave_points_mean": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Concave Points Mean",
+            "description": "concave points (mean)",
+            "examples": [
+              0.1471
+            ]
+          },
+          "symmetry_mean": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Symmetry Mean",
+            "description": "symmetry (mean)",
+            "examples": [
+              0.2419
+            ]
+          },
+          "fractal_dimension_mean": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Fractal Dimension Mean",
+            "description": "fractal dimension (mean)",
+            "examples": [
+              0.07871
+            ]
+          },
+          "radius_se": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Radius Se",
+            "description": "radius (standard error)",
+            "examples": [
+              1.095
+            ]
+          },
+          "texture_se": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Texture Se",
+            "description": "texture (standard error)",
+            "examples": [
+              0.9053
+            ]
+          },
+          "perimeter_se": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Perimeter Se",
+            "description": "perimeter (standard error)",
+            "examples": [
+              8.589
+            ]
+          },
+          "area_se": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Area Se",
+            "description": "area (standard error)",
+            "examples": [
+              153.4
+            ]
+          },
+          "smoothness_se": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Smoothness Se",
+            "description": "smoothness (standard error)",
+            "examples": [
+              0.006399
+            ]
+          },
+          "compactness_se": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Compactness Se",
+            "description": "compactness (standard error)",
+            "examples": [
+              0.04904
+            ]
+          },
+          "concavity_se": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Concavity Se",
+            "description": "concavity (standard error)",
+            "examples": [
+              0.05373
+            ]
+          },
+          "concave_points_se": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Concave Points Se",
+            "description": "concave points (standard error)",
+            "examples": [
+              0.01587
+            ]
+          },
+          "symmetry_se": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Symmetry Se",
+            "description": "symmetry (standard error)",
+            "examples": [
+              0.03003
+            ]
+          },
+          "fractal_dimension_se": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Fractal Dimension Se",
+            "description": "fractal dimension (standard error)",
+            "examples": [
+              0.006193
+            ]
+          },
+          "radius_worst": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Radius Worst",
+            "description": "radius (worst)",
+            "examples": [
+              25.38
+            ]
+          },
+          "texture_worst": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Texture Worst",
+            "description": "texture (worst)",
+            "examples": [
+              17.33
+            ]
+          },
+          "perimeter_worst": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Perimeter Worst",
+            "description": "perimeter (worst)",
+            "examples": [
+              184.6
+            ]
+          },
+          "area_worst": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Area Worst",
+            "description": "area (worst)",
+            "examples": [
+              2019.0
+            ]
+          },
+          "smoothness_worst": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Smoothness Worst",
+            "description": "smoothness (worst)",
+            "examples": [
+              0.1622
+            ]
+          },
+          "compactness_worst": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Compactness Worst",
+            "description": "compactness (worst)",
+            "examples": [
+              0.6656
+            ]
+          },
+          "concavity_worst": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Concavity Worst",
+            "description": "concavity (worst)",
+            "examples": [
+              0.7119
+            ]
+          },
+          "concave_points_worst": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Concave Points Worst",
+            "description": "concave points (worst)",
+            "examples": [
+              0.2654
+            ]
+          },
+          "symmetry_worst": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Symmetry Worst",
+            "description": "symmetry (worst)",
+            "examples": [
+              0.4601
+            ]
+          },
+          "fractal_dimension_worst": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Fractal Dimension Worst",
+            "description": "fractal dimension (worst)",
+            "examples": [
+              0.1189
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "radius_mean",
+          "texture_mean",
+          "perimeter_mean",
+          "area_mean",
+          "smoothness_mean",
+          "compactness_mean",
+          "concavity_mean",
+          "concave_points_mean",
+          "symmetry_mean",
+          "fractal_dimension_mean",
+          "radius_se",
+          "texture_se",
+          "perimeter_se",
+          "area_se",
+          "smoothness_se",
+          "compactness_se",
+          "concavity_se",
+          "concave_points_se",
+          "symmetry_se",
+          "fractal_dimension_se",
+          "radius_worst",
+          "texture_worst",
+          "perimeter_worst",
+          "area_worst",
+          "smoothness_worst",
+          "compactness_worst",
+          "concavity_worst",
+          "concave_points_worst",
+          "symmetry_worst",
+          "fractal_dimension_worst"
+        ],
+        "title": "Features",
+        "example": {
+          "area_mean": 1001.0,
+          "area_se": 153.4,
+          "area_worst": 2019.0,
+          "compactness_mean": 0.2776,
+          "compactness_se": 0.04904,
+          "compactness_worst": 0.6656,
+          "concave_points_mean": 0.1471,
+          "concave_points_se": 0.01587,
+          "concave_points_worst": 0.2654,
+          "concavity_mean": 0.3001,
+          "concavity_se": 0.05373,
+          "concavity_worst": 0.7119,
+          "fractal_dimension_mean": 0.07871,
+          "fractal_dimension_se": 0.006193,
+          "fractal_dimension_worst": 0.1189,
+          "perimeter_mean": 122.8,
+          "perimeter_se": 8.589,
+          "perimeter_worst": 184.6,
+          "radius_mean": 17.99,
+          "radius_se": 1.095,
+          "radius_worst": 25.38,
+          "smoothness_mean": 0.1184,
+          "smoothness_se": 0.006399,
+          "smoothness_worst": 0.1622,
+          "symmetry_mean": 0.2419,
+          "symmetry_se": 0.03003,
+          "symmetry_worst": 0.4601,
+          "texture_mean": 10.38,
+          "texture_se": 0.9053,
+          "texture_worst": 17.33
+        }
+      },
+      "ModelVote": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "model_display_name": {
+            "type": "string",
+            "title": "Model Display Name"
+          },
+          "predicted_label": {
+            "type": "integer",
+            "title": "Predicted Label"
+          },
+          "predicted_class": {
+            "type": "string",
+            "enum": [
+              "Benign",
+              "Malignant"
+            ],
+            "title": "Predicted Class"
+          },
+          "probability_malignant": {
+            "type": "number",
+            "title": "Probability Malignant"
+          },
+          "probability_benign": {
+            "type": "number",
+            "title": "Probability Benign"
+          },
+          "is_uncertain": {
+            "type": "boolean",
+            "title": "Is Uncertain"
+          },
+          "is_primary_model": {
+            "type": "boolean",
+            "title": "Is Primary Model"
+          },
+          "uncertainty_band": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Uncertainty Band"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "model_display_name",
+          "predicted_label",
+          "predicted_class",
+          "probability_malignant",
+          "probability_benign",
+          "is_uncertain",
+          "is_primary_model",
+          "uncertainty_band"
+        ],
+        "title": "ModelVote"
+      },
+      "OODFeature": {
+        "properties": {
+          "feature": {
+            "type": "string",
+            "title": "Feature"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "train_min": {
+            "type": "number",
+            "title": "Train Min"
+          },
+          "train_max": {
+            "type": "number",
+            "title": "Train Max"
+          },
+          "z_score": {
+            "type": "number",
+            "title": "Z Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "feature",
+          "value",
+          "train_min",
+          "train_max",
+          "z_score"
+        ],
+        "title": "OODFeature"
+      },
+      "OODResult": {
+        "properties": {
+          "is_out_of_distribution": {
+            "type": "boolean",
+            "title": "Is Out Of Distribution"
+          },
+          "features_outside_training_range": {
+            "items": {
+              "$ref": "#/components/schemas/OODFeature"
+            },
+            "type": "array",
+            "title": "Features Outside Training Range"
+          },
+          "rare_features": {
+            "items": {
+              "$ref": "#/components/schemas/OODFeature"
+            },
+            "type": "array",
+            "title": "Rare Features"
+          },
+          "mahalanobis_distance": {
+            "type": "number",
+            "title": "Mahalanobis Distance"
+          },
+          "mahalanobis_threshold": {
+            "type": "number",
+            "title": "Mahalanobis Threshold"
+          },
+          "unusual_feature_combination": {
+            "type": "boolean",
+            "title": "Unusual Feature Combination"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "limitations": {
+            "type": "string",
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "is_out_of_distribution",
+          "features_outside_training_range",
+          "rare_features",
+          "mahalanobis_distance",
+          "mahalanobis_threshold",
+          "unusual_feature_combination",
+          "message",
+          "limitations"
+        ],
+        "title": "OODResult"
+      },
+      "PredictRequest": {
+        "properties": {
+          "features": {
+            "$ref": "#/components/schemas/Features"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "logistic_regression",
+                  "random_forest",
+                  "svm"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model",
+            "description": "Model to use; defaults to the primary model."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "features"
+        ],
+        "title": "PredictRequest"
+      },
+      "PredictResponse": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "model_display_name": {
+            "type": "string",
+            "title": "Model Display Name"
+          },
+          "is_primary_model": {
+            "type": "boolean",
+            "title": "Is Primary Model"
+          },
+          "predicted_label": {
+            "type": "integer",
+            "title": "Predicted Label"
+          },
+          "predicted_class": {
+            "type": "string",
+            "enum": [
+              "Benign",
+              "Malignant"
+            ],
+            "title": "Predicted Class"
+          },
+          "probability": {
+            "$ref": "#/components/schemas/Probability"
+          },
+          "decision_threshold": {
+            "type": "number",
+            "title": "Decision Threshold"
+          },
+          "uncertainty": {
+            "$ref": "#/components/schemas/Uncertainty"
+          },
+          "out_of_distribution": {
+            "$ref": "#/components/schemas/OODResult"
+          },
+          "class_consistency": {
+            "$ref": "#/components/schemas/ClassConsistency"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "model_display_name",
+          "is_primary_model",
+          "predicted_label",
+          "predicted_class",
+          "probability",
+          "decision_threshold",
+          "uncertainty",
+          "out_of_distribution",
+          "class_consistency",
+          "warnings",
+          "disclaimer"
+        ],
+        "title": "PredictResponse"
+      },
+      "Probability": {
+        "properties": {
+          "malignant": {
+            "type": "number",
+            "title": "Malignant"
+          },
+          "benign": {
+            "type": "number",
+            "title": "Benign"
+          },
+          "calibrated": {
+            "type": "boolean",
+            "title": "Calibrated"
+          },
+          "calibration_method": {
+            "type": "string",
+            "title": "Calibration Method"
+          },
+          "interpretation": {
+            "type": "string",
+            "title": "Interpretation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "malignant",
+          "benign",
+          "calibrated",
+          "calibration_method",
+          "interpretation"
+        ],
+        "title": "Probability"
+      },
+      "ReportRequest": {
+        "properties": {
+          "features": {
+            "$ref": "#/components/schemas/Features"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "logistic_regression",
+                  "random_forest",
+                  "svm"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model",
+            "description": "Model to use; defaults to the primary model."
+          },
+          "sample_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,40}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Id",
+            "description": "Optional NON-identifying analysis label (letters, digits, - and _). Do not enter patient names or medical record numbers. Auto-generated if omitted."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "features"
+        ],
+        "title": "ReportRequest"
+      },
+      "Source": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "url"
+        ],
+        "title": "Source"
+      },
+      "Uncertainty": {
+        "properties": {
+          "is_uncertain": {
+            "type": "boolean",
+            "title": "Is Uncertain"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "uncertain_abstain",
+              "outside_uncertainty_band"
+            ],
+            "title": "Status"
+          },
+          "band": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Band"
+          },
+          "distance_from_threshold": {
+            "type": "number",
+            "title": "Distance From Threshold"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "how_band_was_chosen": {
+            "type": "string",
+            "title": "How Band Was Chosen"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limitations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "is_uncertain",
+          "status",
+          "band",
+          "distance_from_threshold",
+          "message",
+          "how_band_was_chosen",
+          "limitations"
+        ],
+        "title": "Uncertainty"
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+"""Central configuration: paths, feature schema, reproducibility and runtime settings."""
+
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BACKEND_DIR / ".env")  # optional; real environment variables take precedence
+
+API_VERSION = "1.0.0"
+CORS_ORIGINS = [o.strip() for o in os.getenv(
+    "CORS_ORIGINS",
+    "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173",
+).split(",") if o.strip()]
+DATASET_DIR = BACKEND_DIR / "dataset"
+MODELS_DIR = BACKEND_DIR / "models"
+RAW_DATA_PATH = DATASET_DIR / "wdbc.data"
+CLEAN_DATA_PATH = DATASET_DIR / "cleaned_data.csv"
+SPLIT_PATH = DATASET_DIR / "split_indices.json"
+
+DATASET_URL = "https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic"
+
+# The 10 cell-nucleus measurements described in wdbc.names.
+BASE_FEATURES = [
+    "radius", "texture", "perimeter", "area", "smoothness",
+    "compactness", "concavity", "concave_points", "symmetry", "fractal_dimension",
+]
+# wdbc.data stores them in 3 blocks of 10: mean, standard error, worst (largest).
+FEATURE_NAMES = (
+    [f"{f}_mean" for f in BASE_FEATURES]
+    + [f"{f}_se" for f in BASE_FEATURES]
+    + [f"{f}_worst" for f in BASE_FEATURES]
+)
+COLUMN_NAMES = ["id", "diagnosis"] + FEATURE_NAMES
+TARGET = "diagnosis"
+LABEL_MAP = {"B": 0, "M": 1}
+CLASS_NAMES = {0: "Benign", 1: "Malignant"}
+
+RANDOM_STATE = 42
+TEST_SIZE = 0.20
+CV_FOLDS = 5
+
+MODEL_DISPLAY_NAMES = {
+    "logistic_regression": "Logistic Regression",
+    "random_forest": "Random Forest",
+    "svm": "Support Vector Machine (RBF kernel)",
+}
+
+# Uncertainty band: the smallest band around p = 0.5 such that predictions
+# OUTSIDE it had at most this error rate on out-of-fold training predictions.
+MAX_ERROR_OUTSIDE_BAND = 0.02

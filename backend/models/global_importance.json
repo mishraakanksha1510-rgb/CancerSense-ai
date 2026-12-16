@@ -1,0 +1,569 @@
+{
+  "logistic_regression": {
+    "model_display_name": "Logistic Regression",
+    "explainer": "LinearExplainer",
+    "output_space": "log-odds (logistic regression decision function)",
+    "n_samples": 455,
+    "method": "mean absolute SHAP value over training samples",
+    "features": [
+      {
+        "feature": "texture_worst",
+        "display_name": "Texture (worst)",
+        "mean_abs_shap": 1.1839606837071848,
+        "mean_shap": -0.2533213207413462
+      },
+      {
+        "feature": "radius_se",
+        "display_name": "Radius (standard error)",
+        "mean_abs_shap": 0.8276834882541907,
+        "mean_shap": 0.006506732905438744
+      },
+      {
+        "feature": "symmetry_worst",
+        "display_name": "Symmetry (worst)",
+        "mean_abs_shap": 0.7748692213801817,
+        "mean_shap": -0.07346401221372172
+      },
+      {
+        "feature": "concave_points_mean",
+        "display_name": "Concave points (mean)",
+        "mean_abs_shap": 0.7614570675889258,
+        "mean_shap": 0.04460885955655414
+      },
+      {
+        "feature": "concavity_worst",
+        "display_name": "Concavity (worst)",
+        "mean_abs_shap": 0.7219329474244137,
+        "mean_shap": -0.018109970611944314
+      },
+      {
+        "feature": "radius_worst",
+        "display_name": "Radius (worst)",
+        "mean_abs_shap": 0.7054541178787597,
+        "mean_shap": 0.008852016318883152
+      },
+      {
+        "feature": "area_worst",
+        "display_name": "Area (worst)",
+        "mean_abs_shap": 0.6789875995474127,
+        "mean_shap": -0.021691667920772335
+      },
+      {
+        "feature": "compactness_se",
+        "display_name": "Compactness (standard error)",
+        "mean_abs_shap": 0.6677518830873481,
+        "mean_shap": -0.014458164410085267
+      },
+      {
+        "feature": "concavity_mean",
+        "display_name": "Concavity (mean)",
+        "mean_abs_shap": 0.6058263534421575,
+        "mean_shap": 0.03395489352267705
+      },
+      {
+        "feature": "concave_points_worst",
+        "display_name": "Concave points (worst)",
+        "mean_abs_shap": 0.586232062386806,
+        "mean_shap": 0.02728895978743906
+      },
+      {
+        "feature": "perimeter_worst",
+        "display_name": "Perimeter (worst)",
+        "mean_abs_shap": 0.5717740069705974,
+        "mean_shap": 0.005621283610927961
+      },
+      {
+        "feature": "area_se",
+        "display_name": "Area (standard error)",
+        "mean_abs_shap": 0.5387579507164489,
+        "mean_shap": -0.014441603441863031
+      },
+      {
+        "feature": "perimeter_se",
+        "display_name": "Perimeter (standard error)",
+        "mean_abs_shap": 0.48700808568386433,
+        "mean_shap": 0.0007867564662394713
+      },
+      {
+        "feature": "texture_mean",
+        "display_name": "Texture (mean)",
+        "mean_abs_shap": 0.3886861547095346,
+        "mean_shap": -0.06262507634482381
+      },
+      {
+        "feature": "fractal_dimension_se",
+        "display_name": "Fractal dimension (standard error)",
+        "mean_abs_shap": 0.36715095787206087,
+        "mean_shap": -0.01837082425422699
+      },
+      {
+        "feature": "concave_points_se",
+        "display_name": "Concave points (standard error)",
+        "mean_abs_shap": 0.3416052678062368,
+        "mean_shap": 0.04330560280341935
+      },
+      {
+        "feature": "compactness_mean",
+        "display_name": "Compactness (mean)",
+        "mean_abs_shap": 0.3372623969791926,
+        "mean_shap": -0.006929418670527792
+      },
+      {
+        "feature": "smoothness_worst",
+        "display_name": "Smoothness (worst)",
+        "mean_abs_shap": 0.33298161385597547,
+        "mean_shap": 0.032392990280123456
+      },
+      {
+        "feature": "area_mean",
+        "display_name": "Area (mean)",
+        "mean_abs_shap": 0.3270447976400415,
+        "mean_shap": 0.0027656996918669703
+      },
+      {
+        "feature": "texture_se",
+        "display_name": "Texture (standard error)",
+        "mean_abs_shap": 0.31733733512582835,
+        "mean_shap": 0.08161168438835077
+      },
+      {
+        "feature": "radius_mean",
+        "display_name": "Radius (mean)",
+        "mean_abs_shap": 0.27986750682958705,
+        "mean_shap": 0.010386244488463316
+      },
+      {
+        "feature": "smoothness_mean",
+        "display_name": "Smoothness (mean)",
+        "mean_abs_shap": 0.2777175040848405,
+        "mean_shap": 0.023264745566996925
+      },
+      {
+        "feature": "perimeter_mean",
+        "display_name": "Perimeter (mean)",
+        "mean_abs_shap": 0.2745043912639579,
+        "mean_shap": 0.009684643887564346
+      },
+      {
+        "feature": "symmetry_se",
+        "display_name": "Symmetry (standard error)",
+        "mean_abs_shap": 0.23085455396267632,
+        "mean_shap": -0.0002465120528901475
+      },
+      {
+        "feature": "smoothness_se",
+        "display_name": "Smoothness (standard error)",
+        "mean_abs_shap": 0.17070231348426682,
+        "mean_shap": 0.0301464762099599
+      },
+      {
+        "feature": "compactness_worst",
+        "display_name": "Compactness (worst)",
+        "mean_abs_shap": 0.13346211387265758,
+        "mean_shap": 0.007513705949071812
+      },
+      {
+        "feature": "symmetry_mean",
+        "display_name": "Symmetry (mean)",
+        "mean_abs_shap": 0.12558010845045217,
+        "mean_shap": -0.0008975297203692434
+      },
+      {
+        "feature": "fractal_dimension_mean",
+        "display_name": "Fractal dimension (mean)",
+        "mean_abs_shap": 0.06214989316225741,
+        "mean_shap": 0.0033898727686039716
+      },
+      {
+        "feature": "concavity_se",
+        "display_name": "Concavity (standard error)",
+        "mean_abs_shap": 0.053249852478812455,
+        "mean_shap": -0.005537519045513599
+      },
+      {
+        "feature": "fractal_dimension_worst",
+        "display_name": "Fractal dimension (worst)",
+        "mean_abs_shap": 0.041578994874622,
+        "mean_shap": -0.0038856383181010705
+      }
+    ]
+  },
+  "random_forest": {
+    "model_display_name": "Random Forest",
+    "explainer": "TreeExplainer",
+    "output_space": "random forest malignant-class probability (before calibration)",
+    "n_samples": 455,
+    "method": "mean absolute SHAP value over training samples",
+    "features": [
+      {
+        "feature": "perimeter_worst",
+        "display_name": "Perimeter (worst)",
+        "mean_abs_shap": 0.08484827019354833,
+        "mean_shap": -0.008341453960296345
+      },
+      {
+        "feature": "area_worst",
+        "display_name": "Area (worst)",
+        "mean_abs_shap": 0.07580462061615374,
+        "mean_shap": -0.005110890637367133
+      },
+      {
+        "feature": "concave_points_worst",
+        "display_name": "Concave points (worst)",
+        "mean_abs_shap": 0.06538270186662967,
+        "mean_shap": 0.004266053008436058
+      },
+      {
+        "feature": "concave_points_mean",
+        "display_name": "Concave points (mean)",
+        "mean_abs_shap": 0.0546459282543738,
+        "mean_shap": 0.0037718172828760553
+      },
+      {
+        "feature": "radius_worst",
+        "display_name": "Radius (worst)",
+        "mean_abs_shap": 0.05095031139607799,
+        "mean_shap": 0.0010631394766984477
+      },
+      {
+        "feature": "concavity_worst",
+        "display_name": "Concavity (worst)",
+        "mean_abs_shap": 0.02117609719785085,
+        "mean_shap": -0.006617369342667959
+      },
+      {
+        "feature": "area_mean",
+        "display_name": "Area (mean)",
+        "mean_abs_shap": 0.017575199587449603,
+        "mean_shap": 0.005344001774482653
+      },
+      {
+        "feature": "area_se",
+        "display_name": "Area (standard error)",
+        "mean_abs_shap": 0.01708401665717996,
+        "mean_shap": 0.004413527894092504
+      },
+      {
+        "feature": "texture_worst",
+        "display_name": "Texture (worst)",
+        "mean_abs_shap": 0.015426101581206747,
+        "mean_shap": -0.0009355924420381542
+      },
+      {
+        "feature": "concavity_mean",
+        "display_name": "Concavity (mean)",
+        "mean_abs_shap": 0.0137001865787874,
+        "mean_shap": 0.00032016278051197393
+      },
+      {
+        "feature": "texture_mean",
+        "display_name": "Texture (mean)",
+        "mean_abs_shap": 0.011644303780654236,
+        "mean_shap": -0.001615045874513921
+      },
+      {
+        "feature": "perimeter_mean",
+        "display_name": "Perimeter (mean)",
+        "mean_abs_shap": 0.010522908142725397,
+        "mean_shap": -0.00029556375870522374
+      },
+      {
+        "feature": "radius_mean",
+        "display_name": "Radius (mean)",
+        "mean_abs_shap": 0.009942635375927737,
+        "mean_shap": 0.0013760666575633612
+      },
+      {
+        "feature": "smoothness_worst",
+        "display_name": "Smoothness (worst)",
+        "mean_abs_shap": 0.008923149848060082,
+        "mean_shap": -0.0006383245478702356
+      },
+      {
+        "feature": "compactness_worst",
+        "display_name": "Compactness (worst)",
+        "mean_abs_shap": 0.007939337645424932,
+        "mean_shap": 0.001574151563926051
+      },
+      {
+        "feature": "symmetry_worst",
+        "display_name": "Symmetry (worst)",
+        "mean_abs_shap": 0.006673293765563465,
+        "mean_shap": 0.0012365720006906888
+      },
+      {
+        "feature": "radius_se",
+        "display_name": "Radius (standard error)",
+        "mean_abs_shap": 0.005498926188242468,
+        "mean_shap": 0.0013096995998925656
+      },
+      {
+        "feature": "perimeter_se",
+        "display_name": "Perimeter (standard error)",
+        "mean_abs_shap": 0.004685825309787915,
+        "mean_shap": 0.0002663161677436847
+      },
+      {
+        "feature": "smoothness_mean",
+        "display_name": "Smoothness (mean)",
+        "mean_abs_shap": 0.0034740203065945327,
+        "mean_shap": -0.0005555273175917721
+      },
+      {
+        "feature": "compactness_mean",
+        "display_name": "Compactness (mean)",
+        "mean_abs_shap": 0.0031802986940331355,
+        "mean_shap": 0.0001264715483384747
+      },
+      {
+        "feature": "fractal_dimension_worst",
+        "display_name": "Fractal dimension (worst)",
+        "mean_abs_shap": 0.0022430504648078163,
+        "mean_shap": -0.0003089205589222997
+      },
+      {
+        "feature": "compactness_se",
+        "display_name": "Compactness (standard error)",
+        "mean_abs_shap": 0.0019297389874052137,
+        "mean_shap": -0.0002147856409104589
+      },
+      {
+        "feature": "fractal_dimension_se",
+        "display_name": "Fractal dimension (standard error)",
+        "mean_abs_shap": 0.0019147759570452834,
+        "mean_shap": 0.00018227931728865773
+      },
+      {
+        "feature": "concavity_se",
+        "display_name": "Concavity (standard error)",
+        "mean_abs_shap": 0.001743125274017875,
+        "mean_shap": 0.00030677982453180955
+      },
+      {
+        "feature": "smoothness_se",
+        "display_name": "Smoothness (standard error)",
+        "mean_abs_shap": 0.0017021631095804274,
+        "mean_shap": -9.701233300381978e-05
+      },
+      {
+        "feature": "texture_se",
+        "display_name": "Texture (standard error)",
+        "mean_abs_shap": 0.0014168962677348874,
+        "mean_shap": -4.925471286384373e-05
+      },
+      {
+        "feature": "symmetry_mean",
+        "display_name": "Symmetry (mean)",
+        "mean_abs_shap": 0.0012778440710153201,
+        "mean_shap": -6.728773900188656e-05
+      },
+      {
+        "feature": "fractal_dimension_mean",
+        "display_name": "Fractal dimension (mean)",
+        "mean_abs_shap": 0.0009209217653711527,
+        "mean_shap": 0.00021694907928300225
+      },
+      {
+        "feature": "concave_points_se",
+        "display_name": "Concave points (standard error)",
+        "mean_abs_shap": 0.000783547733432473,
+        "mean_shap": -0.00012849071733014294
+      },
+      {
+        "feature": "symmetry_se",
+        "display_name": "Symmetry (standard error)",
+        "mean_abs_shap": 0.0007666317752539637,
+        "mean_shap": 0.00016123856643417795
+      }
+    ]
+  },
+  "svm": {
+    "model_display_name": "Support Vector Machine (RBF kernel)",
+    "explainer": "KernelExplainer",
+    "output_space": "SVM decision margin (signed distance from the decision boundary)",
+    "n_samples": 60,
+    "method": "mean absolute SHAP value over training samples",
+    "features": [
+      {
+        "feature": "texture_worst",
+        "display_name": "Texture (worst)",
+        "mean_abs_shap": 0.4439207385038047,
+        "mean_shap": -0.01685388926432606
+      },
+      {
+        "feature": "concave_points_mean",
+        "display_name": "Concave points (mean)",
+        "mean_abs_shap": 0.3584601264990624,
+        "mean_shap": -0.002880270303447487
+      },
+      {
+        "feature": "symmetry_worst",
+        "display_name": "Symmetry (worst)",
+        "mean_abs_shap": 0.30067967264407164,
+        "mean_shap": 0.0032451082207749617
+      },
+      {
+        "feature": "radius_se",
+        "display_name": "Radius (standard error)",
+        "mean_abs_shap": 0.28691980107128645,
+        "mean_shap": -0.0024458156362229034
+      },
+      {
+        "feature": "concavity_mean",
+        "display_name": "Concavity (mean)",
+        "mean_abs_shap": 0.2849047484164664,
+        "mean_shap": 0.0033496970492001756
+      },
+      {
+        "feature": "area_worst",
+        "display_name": "Area (worst)",
+        "mean_abs_shap": 0.2704736775615296,
+        "mean_shap": 0.03801025937129991
+      },
+      {
+        "feature": "concavity_worst",
+        "display_name": "Concavity (worst)",
+        "mean_abs_shap": 0.26560182156430384,
+        "mean_shap": -0.025448397207269317
+      },
+      {
+        "feature": "radius_worst",
+        "display_name": "Radius (worst)",
+        "mean_abs_shap": 0.2599433774795675,
+        "mean_shap": 0.033509055569840435
+      },
+      {
+        "feature": "perimeter_worst",
+        "display_name": "Perimeter (worst)",
+        "mean_abs_shap": 0.24866918194687657,
+        "mean_shap": 0.030005506422013554
+      },
+      {
+        "feature": "texture_mean",
+        "display_name": "Texture (mean)",
+        "mean_abs_shap": 0.24001286991408924,
+        "mean_shap": -0.02869654528776178
+      },
+      {
+        "feature": "perimeter_se",
+        "display_name": "Perimeter (standard error)",
+        "mean_abs_shap": 0.19384515681223732,
+        "mean_shap": -0.018605226857248944
+      },
+      {
+        "feature": "smoothness_worst",
+        "display_name": "Smoothness (worst)",
+        "mean_abs_shap": 0.17929365271461564,
+        "mean_shap": -0.012807196889861342
+      },
+      {
+        "feature": "texture_se",
+        "display_name": "Texture (standard error)",
+        "mean_abs_shap": 0.14337438409375466,
+        "mean_shap": -0.06796282212779062
+      },
+      {
+        "feature": "area_se",
+        "display_name": "Area (standard error)",
+        "mean_abs_shap": 0.13930016014556848,
+        "mean_shap": 0.02566334109469701
+      },
+      {
+        "feature": "area_mean",
+        "display_name": "Area (mean)",
+        "mean_abs_shap": 0.0899301508758636,
+        "mean_shap": 0.05281874342298621
+      },
+      {
+        "feature": "compactness_se",
+        "display_name": "Compactness (standard error)",
+        "mean_abs_shap": 0.059028154518771254,
+        "mean_shap": 0.0037112434383924173
+      },
+      {
+        "feature": "radius_mean",
+        "display_name": "Radius (mean)",
+        "mean_abs_shap": 0.05158414794186706,
+        "mean_shap": 0.030551399513772563
+      },
+      {
+        "feature": "fractal_dimension_se",
+        "display_name": "Fractal dimension (standard error)",
+        "mean_abs_shap": 0.05043077793986847,
+        "mean_shap": 0.0020659974878440668
+      },
+      {
+        "feature": "smoothness_mean",
+        "display_name": "Smoothness (mean)",
+        "mean_abs_shap": 0.0427217406945366,
+        "mean_shap": -0.008094437278783093
+      },
+      {
+        "feature": "perimeter_mean",
+        "display_name": "Perimeter (mean)",
+        "mean_abs_shap": 0.033529605014359955,
+        "mean_shap": -0.007961557818843392
+      },
+      {
+        "feature": "concave_points_worst",
+        "display_name": "Concave points (worst)",
+        "mean_abs_shap": 0.019200108933638552,
+        "mean_shap": 0.00588906376028858
+      },
+      {
+        "feature": "concave_points_se",
+        "display_name": "Concave points (standard error)",
+        "mean_abs_shap": 0.015216204275731771,
+        "mean_shap": 0.003986413932079127
+      },
+      {
+        "feature": "compactness_worst",
+        "display_name": "Compactness (worst)",
+        "mean_abs_shap": 0.015006757484347577,
+        "mean_shap": -0.015006757484347577
+      },
+      {
+        "feature": "symmetry_mean",
+        "display_name": "Symmetry (mean)",
+        "mean_abs_shap": 0.005290961758413046,
+        "mean_shap": -0.002252551494416637
+      },
+      {
+        "feature": "smoothness_se",
+        "display_name": "Smoothness (standard error)",
+        "mean_abs_shap": 0.0,
+        "mean_shap": 0.0
+      },
+      {
+        "feature": "fractal_dimension_mean",
+        "display_name": "Fractal dimension (mean)",
+        "mean_abs_shap": 0.0,
+        "mean_shap": 0.0
+      },
+      {
+        "feature": "compactness_mean",
+        "display_name": "Compactness (mean)",
+        "mean_abs_shap": 0.0,
+        "mean_shap": 0.0
+      },
+      {
+        "feature": "symmetry_se",
+        "display_name": "Symmetry (standard error)",
+        "mean_abs_shap": 0.0,
+        "mean_shap": 0.0
+      },
+      {
+        "feature": "concavity_se",
+        "display_name": "Concavity (standard error)",
+        "mean_abs_shap": 0.0,
+        "mean_shap": 0.0
+      },
+      {
+        "feature": "fractal_dimension_worst",
+        "display_name": "Fractal dimension (worst)",
+        "mean_abs_shap": 0.0,
+        "mean_shap": 0.0
+      }
+    ]
+  }
+}

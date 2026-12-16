@@ -1,0 +1,121 @@
+{
+  "project": "CancerSense AI (educational research prototype - not a diagnostic device)",
+  "trained_at": "2026-12-16T16:26:29+00:00",
+  "dataset": {
+    "name": "UCI Wisconsin Diagnostic Breast Cancer (WDBC)",
+    "file": "wdbc.data",
+    "sha256": "d606af411f3e5be8a317a5a8b652b425aaf0ff38ca683d5327ffff94c3695f4a",
+    "n_train": 455,
+    "n_test": 114,
+    "test_size": 0.2,
+    "train_class_counts": {
+      "benign": 285,
+      "malignant": 170
+    },
+    "test_class_counts": {
+      "benign": 72,
+      "malignant": 42
+    }
+  },
+  "feature_names": [
+    "radius_mean",
+    "texture_mean",
+    "perimeter_mean",
+    "area_mean",
+    "smoothness_mean",
+    "compactness_mean",
+    "concavity_mean",
+    "concave_points_mean",
+    "symmetry_mean",
+    "fractal_dimension_mean",
+    "radius_se",
+    "texture_se",
+    "perimeter_se",
+    "area_se",
+    "smoothness_se",
+    "compactness_se",
+    "concavity_se",
+    "concave_points_se",
+    "symmetry_se",
+    "fractal_dimension_se",
+    "radius_worst",
+    "texture_worst",
+    "perimeter_worst",
+    "area_worst",
+    "smoothness_worst",
+    "compactness_worst",
+    "concavity_worst",
+    "concave_points_worst",
+    "symmetry_worst",
+    "fractal_dimension_worst"
+  ],
+  "positive_class": "Malignant (1)",
+  "random_state": 42,
+  "cv_folds": 5,
+  "primary_model": "svm",
+  "selection_rationale": "Selected on training cross-validation only. Models within 0.01 ROC-AUC of the best (0.9960) were ['logistic_regression', 'random_forest', 'svm']; among them 'svm' had the highest CV recall (sensitivity), prioritising fewer missed malignant cases (false negatives), with specificity as tie-breaker.",
+  "models": {
+    "logistic_regression": {
+      "display_name": "Logistic Regression",
+      "best_params": {
+        "C": 1
+      },
+      "file": "logistic_regression.joblib",
+      "calibration": "Platt scaling on out-of-fold training scores",
+      "decision_threshold": 0.5,
+      "uncertainty_band": {
+        "half_width": 0.18,
+        "lower": 0.32,
+        "upper": 0.6799999999999999,
+        "validation_error_outside_band": 0.01580135440180587,
+        "validation_coverage": 0.9736263736263736,
+        "max_error_target": 0.02,
+        "source": "out-of-fold calibrated probabilities on the training set"
+      }
+    },
+    "random_forest": {
+      "display_name": "Random Forest",
+      "best_params": {
+        "max_depth": null,
+        "max_features": 0.3,
+        "min_samples_leaf": 1
+      },
+      "file": "random_forest.joblib",
+      "calibration": "Platt scaling on out-of-fold training scores",
+      "decision_threshold": 0.5,
+      "uncertainty_band": {
+        "half_width": 0.19,
+        "lower": 0.31,
+        "upper": 0.69,
+        "validation_error_outside_band": 0.018561484918793503,
+        "validation_coverage": 0.9472527472527472,
+        "max_error_target": 0.02,
+        "source": "out-of-fold calibrated probabilities on the training set"
+      }
+    },
+    "svm": {
+      "display_name": "Support Vector Machine (RBF kernel)",
+      "best_params": {
+        "C": 100,
+        "gamma": 0.001
+      },
+      "file": "svm.joblib",
+      "calibration": "Platt scaling on out-of-fold training scores",
+      "decision_threshold": 0.5,
+      "uncertainty_band": {
+        "half_width": 0.07,
+        "lower": 0.43,
+        "upper": 0.5700000000000001,
+        "validation_error_outside_band": 0.019955654101995565,
+        "validation_coverage": 0.9912087912087912,
+        "max_error_target": 0.02,
+        "source": "out-of-fold calibrated probabilities on the training set"
+      }
+    }
+  },
+  "versions": {
+    "scikit-learn": "1.9.1",
+    "numpy": "2.4.6",
+    "pandas": "3.1.2"
+  }
+}
