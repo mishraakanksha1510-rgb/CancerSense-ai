@@ -42,6 +42,22 @@ npm run dev                       # http://localhost:5173
 
 The backend allows CORS from `http://localhost:5173` and `http://127.0.0.1:5173` by default, so keep the frontend on port 5173 (`strictPort` is set). If you serve it from another origin, add that origin to the backend's `CORS_ORIGINS` in `backend/.env`.
 
+## Deploying to Vercel
+
+The frontend is in the `frontend/` subfolder of the repository, so the Vercel project **must** use:
+
+| Setting | Value |
+|---|---|
+| Root Directory | `frontend` |
+| Framework Preset | Vite |
+| Install / Build Command | `npm ci` / `npm run build` (also pinned in `vercel.json`) |
+| Output Directory | `dist` |
+| Environment variable | `VITE_API_BASE_URL` = the public HTTPS URL of the deployed backend |
+
+`vercel.json` sends every client-side route (`/predict`, `/results`, …) to `index.html`, so direct links and page refreshes work.
+
+The FastAPI backend is **not** deployed by this project. Deploy it separately and add the Vercel domain to the backend's `CORS_ORIGINS`. Until then, the deployed site loads but shows "Backend offline".
+
 ## Pages
 
 | Route | Page | Backend calls |
