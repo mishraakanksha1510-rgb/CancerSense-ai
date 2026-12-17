@@ -27,7 +27,7 @@ export function ProbabilityMeter({ p, band, threshold = 0.5 }: { p: number; band
   const pos = Math.min(100, Math.max(0, p * 100));
   return (
     <figure aria-label={`Calibrated probability of malignant ${prob(p)}; uncertainty band ${band.lower.toFixed(2)} to ${band.upper.toFixed(2)}`}>
-      <div className="relative h-4 rounded-full bg-gradient-to-r from-[#1A9FC0]/40 via-card-line to-[#A33CFF]/50">
+      <div className="relative h-4 rounded-full bg-gradient-to-r from-[#1E9BA3]/45 via-card-line to-[#D9603F]/55">
         <div
           className="absolute inset-y-0 rounded-sm border-x border-status-warn/80 bg-status-warn/25"
           style={{ left: `${band.lower * 100}%`, width: `${(band.upper - band.lower) * 100}%` }}
@@ -72,7 +72,7 @@ export function MetricBars({ test, metrics = ["accuracy", "precision", "recall",
           <XAxis dataKey="metric" {...AXIS} tickLine={false} />
           <YAxis domain={[floor, 1]} {...AXIS} tickLine={false} axisLine={false} tickFormatter={(v) => v.toFixed(2)} />
           <Tooltip
-            cursor={{ fill: "rgba(163,60,255,0.06)" }}
+            cursor={{ fill: "rgba(46,229,157,0.07)" }}
             content={({ active, payload, label }) => active && payload?.length ? (
               <TipBox title={String(label)} rows={payload.map((p) => ({ color: MODEL_COLORS[p.dataKey as string], label: SHORT_MODEL[p.dataKey as string], value: (p.value as number).toFixed(4) }))} />
             ) : null}
@@ -129,7 +129,7 @@ export function ShapBars({ items, outputSpace }: { items: Contribution[]; output
           <YAxis type="category" dataKey="label" width={170} {...AXIS} tickLine={false} axisLine={false} interval={0} />
           <ReferenceLine x={0} stroke="#7D7690" />
           <Tooltip
-            cursor={{ fill: "rgba(163,60,255,0.06)" }}
+            cursor={{ fill: "rgba(46,229,157,0.07)" }}
             content={({ active, payload }) => {
               if (!active || !payload?.length) return null;
               const c = payload[0].payload as Contribution;
@@ -156,7 +156,7 @@ export function ShapBars({ items, outputSpace }: { items: Contribution[]; output
 }
 
 /* ---------------------------------------------------------------- global importance */
-export function ImportanceBars({ items, color = "#A33CFF" }: { items: { display_name: string; mean_abs_shap: number }[]; color?: string }) {
+export function ImportanceBars({ items, color = "#1FB57A" }: { items: { display_name: string; mean_abs_shap: number }[]; color?: string }) {
   const height = Math.max(200, items.length * 30 + 30);
   return (
     <div className="w-full" style={{ height }}>
@@ -166,7 +166,7 @@ export function ImportanceBars({ items, color = "#A33CFF" }: { items: { display_
           <XAxis type="number" {...AXIS} tickLine={false} tickFormatter={(v) => Number(v).toFixed(2)} />
           <YAxis type="category" dataKey="display_name" width={170} {...AXIS} tickLine={false} axisLine={false} interval={0} />
           <Tooltip
-            cursor={{ fill: "rgba(163,60,255,0.06)" }}
+            cursor={{ fill: "rgba(46,229,157,0.07)" }}
             content={({ active, payload }) => active && payload?.length ? (
               <TipBox title={payload[0].payload.display_name} rows={[{ color, label: "Mean |SHAP|", value: (payload[0].value as number).toFixed(4) }]} />
             ) : null}

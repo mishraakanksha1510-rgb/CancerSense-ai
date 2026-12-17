@@ -1,5 +1,10 @@
-import { ArrowRight, Brain, Database, FlaskConical, Gauge, ShieldCheck, Sparkles } from "lucide-react";
+import {
+  Activity, ArrowRight, Atom, BarChart3, Brain, CheckCircle2, CircleDashed, Crosshair, Database, FlaskConical, Lightbulb,
+  ShieldCheck, Sparkles,
+} from "lucide-react";
+import { Link } from "react-router-dom";
 import { api } from "../api/client";
+import { HeroArt, ScanArt, Wave } from "../components/art";
 import { ImportanceBars, MetricBars } from "../components/charts";
 import { Button, ButtonLink, Card, Disclaimer, ErrorState, Loading, Notice, Stat } from "../components/ui";
 import { useBackend } from "../context/BackendContext";
@@ -28,27 +33,99 @@ export default function Dashboard() {
     </div>
   );
 
+  // Real values only (never the reference image's illustrative 98%).
+  const primary = info.data?.primary_model;
+  const acc = primary && perf.data ? perf.data.test[primary]?.accuracy : undefined;
+  const band = primary && info.data ? info.data.models[primary].uncertainty_band : undefined;
+  const samples = info.data ? info.data.dataset.n_train + info.data.dataset.n_test : undefined;
+  const status = health.loading ? { text: "Checking backend…", tone: "text-ink-muted", ok: false }
+    : ready ? { text: "Analysis Ready", tone: "text-brand", ok: true }
+    : health.error?.kind === "config" ? { text: "Backend not configured", tone: "text-status-warn", ok: false }
+    : { text: health.error ? "Backend offline" : "Models not loaded", tone: "text-status-danger", ok: false };
+
+  const metricCards = [
+    { icon: BarChart3, value: acc !== undefined ? `${(acc * 100).toFixed(1)}%` : "—", label: "Model Accuracy",
+      hint: primary && perf.data ? `${SHORT_MODEL[primary]} · held-out test (${perf.data.test[primary].n_samples} samples)` : "from the live backend" },
+    { icon: Lightbulb, value: "SHAP", label: "Explainability", hint: "All 30 features explained" },
+    { icon: ShieldCheck, value: "Uncertainty-Aware", label: "Predictions", hint: band ? `Abstains between ${band.lower.toFixed(2)} and ${band.upper.toFixed(2)}` : "Calibrated probabilities", small: true },
+    { icon: Database, value: samples !== undefined ? String(samples) : "—", label: "Samples in Dataset", hint: "UCI WDBC (public)" },
+  ];
+
   return (
     <div className="space-y-6">
-      {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl border border-card-line bg-gradient-to-br from-card via-card to-brand-deep/30 p-6 sm:p-10">
-        <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-brand/20 blur-3xl" aria-hidden />
-        <div className="pointer-events-none absolute -bottom-24 right-40 h-56 w-56 rounded-full bg-accent/10 blur-3xl" aria-hidden />
-        <p className="label text-accent">Explainable · Uncertainty-aware · Research prototype</p>
-        <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl">
-          CancerSense <span className="bg-gradient-to-r from-brand-soft to-accent bg-clip-text text-transparent">AI</span>
-        </h1>
-        <p className="mt-2 font-display text-lg text-ink sm:text-xl">Don't Just Predict. Explain.</p>
-        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-muted">
-          An explainable, uncertainty-aware breast cancer screening <em>research</em> platform. Enter the 30 nuclear
-          measurements from the UCI Wisconsin Diagnostic Breast Cancer (WDBC) dataset and see a calibrated research
-          classification, its uncertainty, the warnings behind it, and the SHAP evidence for how the model reached it.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <ButtonLink to="/predict"><FlaskConical className="h-4 w-4" aria-hidden /> Start an analysis</ButtonLink>
-          <ButtonLink to="/models" variant="secondary">Model evaluation <ArrowRight className="h-4 w-4" aria-hidden /></ButtonLink>
+      {/* Hero (reference layout) */}
+      <section className="relative -mx-4 -mt-6 overflow-hidden px-4 pb-4 pt-6 sm:-mx-6 sm:px-6 lg:-mx-10 lg:-mt-10 lg:px-10 lg:pt-10">
+        <HeroArt className="pointer-events-none absolute -right-10 top-0 h-[115%] w-[62%] max-w-[760px] opacity-90 max-md:opacity-25 max-md:w-full" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-canvas from-25% via-canvas/50 via-45% to-transparent to-60% max-md:to-canvas/60" aria-hidden />
+        <div className="relative max-w-2xl">
+          <p className="inline-flex items-center gap-2 rounded-full border border-brand/30 bg-card/70 px-4 py-1.5 text-sm font-semibold text-brand shadow-glow-soft">
+            <Activity className="h-4 w-4" aria-hidden /> AI-Powered • Explainable • Reliable
+          </p>
+          <h1 className="mt-5 font-display text-5xl font-bold tracking-tight text-ink sm:text-6xl lg:text-7xl">
+            CancerSense <span className="text-brand drop-shadow-[0_0_18px_rgba(46,229,157,0.45)]">AI</span>
+          </h1>
+          <p className="mt-3 font-display text-lg font-semibold uppercase tracking-[0.3em] text-brand sm:text-2xl">Don't just predict. Explain.</p>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-muted">
+            Explainable machine learning for breast cancer screening research, with SHAP explanations, uncertainty awareness and research insights.
+          </p>
+          <div className="mt-6 grid grid-cols-2 gap-3 md:flex md:flex-nowrap">
+            {[
+              { icon: ShieldCheck, text: "Explainable\nPredictions", to: "/predict" },
+              { icon: BarChart3, text: "SHAP Insights", to: "/explain" },
+              { icon: Brain, text: "Uncertainty\nAnalysis", to: "/methodology" },
+              { icon: FlaskConical, text: "Research Module", to: "/image-research" },
+            ].map(({ icon: Icon, text, to }) => (
+              <Link key={text} to={to} className="focus-ring flex items-center gap-2.5 whitespace-pre-line rounded-xl border border-card-line bg-card/70 px-3.5 py-2.5 text-sm font-medium leading-tight text-ink transition hover:border-brand/50">
+                <Icon className="h-6 w-6 shrink-0 text-brand" aria-hidden />{text}
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
+
+      {/* Prediction overview card */}
+      <section className="overflow-hidden rounded-2xl border border-brand/30 bg-card/90 shadow-glow-soft" aria-labelledby="po-title">
+        <div className="flex items-center justify-between gap-3 border-b border-card-line px-5 py-4 sm:px-7">
+          <h2 id="po-title" className="flex items-center gap-3 font-display text-xl font-semibold text-ink">
+            <Crosshair className="h-6 w-6 text-brand" aria-hidden /> Prediction Overview
+          </h2>
+          <span role="status" className={`inline-flex items-center gap-2 rounded-full border border-card-line bg-canvas/60 px-3 py-1 text-sm font-medium ${status.tone}`}>
+            {status.ok ? <CheckCircle2 className="h-4 w-4" aria-hidden /> : <CircleDashed className="h-4 w-4" aria-hidden />} {status.text}
+          </span>
+        </div>
+        <div className="grid items-center gap-6 px-5 py-6 sm:px-7 lg:grid-cols-[1.1fr_1fr_auto]">
+          <div>
+            <h3 className="font-display text-2xl font-semibold text-ink">Breast Cancer Prediction</h3>
+            <p className="mt-2 max-w-md text-base text-ink-muted">Enter the 30 WDBC measurements to get a research classification with a detailed explanation.</p>
+            <Link to="/predict" className="focus-ring mt-5 inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 font-semibold text-canvas shadow-glow transition hover:brightness-110">
+              Go to Prediction <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+          </div>
+          <ScanArt className="mx-auto h-44 w-full max-w-sm" />
+          <ul className="space-y-4 border-card-line lg:border-l lg:pl-7">
+            {[{ icon: CheckCircle2, t: "Transparent Results" }, { icon: ShieldCheck, t: "Safety First" }, { icon: Atom, t: "Powered by ML" }].map(({ icon: Icon, t }) => (
+              <li key={t} className="flex items-center gap-3 text-base text-ink"><Icon className="h-6 w-6 text-brand" aria-hidden />{t}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Metric cards (live values) */}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {metricCards.map(({ icon: Icon, value, label, hint, small }, i) => (
+          <div key={label} className="relative overflow-hidden rounded-2xl border border-card-line bg-card/90 p-5">
+            <div className="flex items-start gap-4">
+              <Icon className="h-9 w-9 shrink-0 text-brand" aria-hidden />
+              <div className="min-w-0">
+                <p className={`font-display font-semibold text-ink ${small ? "whitespace-nowrap text-lg" : "text-2xl"}`}>{value}</p>
+                <p className="text-sm text-ink-muted">{label}</p>
+                <p className="mt-1 text-[11px] text-ink-faint">{hint}</p>
+              </div>
+            </div>
+            <Wave className="mt-3 h-8 w-full" phase={i * 1.3} />
+          </div>
+        ))}
+      </div>
 
       <Disclaimer text={info.data?.disclaimer} />
 
@@ -58,22 +135,6 @@ export default function Dashboard() {
           The backend is running but has no trained models. Run <code className="text-ink">python train.py</code> in the backend folder, then retry.
         </Notice>
       )}
-
-      {/* Pipeline overview */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {[
-          { icon: Database, title: "Validated input", text: "Exactly 30 numeric WDBC features, checked for type, range and finiteness." },
-          { icon: Gauge, title: "Calibrated probability", text: "Platt-calibrated on training data, with an uncertainty band where the model abstains." },
-          { icon: ShieldCheck, title: "Reliability warnings", text: "Out-of-distribution check, model disagreement and a second-opinion class check." },
-          { icon: Sparkles, title: "SHAP explanations", text: "Per-feature contributions that add up exactly to the model's raw output." },
-        ].map(({ icon: Icon, title, text }) => (
-          <div key={title} className="card">
-            <Icon className="h-5 w-5 text-brand-soft" aria-hidden />
-            <h2 className="mt-3 font-display text-sm font-semibold text-ink">{title}</h2>
-            <p className="mt-1 text-xs leading-relaxed text-ink-muted">{text}</p>
-          </div>
-        ))}
-      </div>
 
       {/* Model info */}
       <Card title="Trained models" subtitle="Live from GET /model-info">

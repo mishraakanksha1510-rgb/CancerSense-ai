@@ -35,12 +35,12 @@ export const MODEL_ORDER = ["logistic_regression", "random_forest", "svm"] as co
 
 /** Fixed categorical colours (validated for the dark card surface; colour follows the model, never its rank). */
 export const MODEL_COLORS: Record<string, string> = {
-  logistic_regression: "#A33CFF",
-  svm: "#1A9FC0",
-  random_forest: "#C08328",
+  logistic_regression: "#B08E1C",
+  svm: "#1E9BA3",
+  random_forest: "#D2483C",
 };
 
-export const SHAP_COLORS = { malignant: "#A33CFF", benign: "#1A9FC0" } as const;
+export const SHAP_COLORS = { malignant: "#D9603F", benign: "#1E9BA3" } as const;
 
 export const SHORT_MODEL: Record<string, string> = {
   logistic_regression: "Logistic Regression",

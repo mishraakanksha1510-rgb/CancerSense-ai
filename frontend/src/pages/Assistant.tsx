@@ -101,7 +101,7 @@ export default function Assistant() {
           {messages.length === 0 && (
             <div className="py-8 text-center">
               <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-brand to-accent/70 shadow-glow">
-                <Bot className="h-6 w-6 text-white" aria-hidden />
+                <Bot className="h-6 w-6 text-canvas" aria-hidden />
               </div>
               <p className="mt-3 font-display text-lg text-ink">Ask about CancerSense AI</p>
               <div className="mx-auto mt-4 flex max-w-2xl flex-wrap justify-center gap-2">
@@ -118,7 +118,7 @@ export default function Assistant() {
           {messages.map((m, i) => (
             <div key={i} className={cx("flex gap-3", m.role === "user" && "flex-row-reverse")}>
               <div className={cx("grid h-8 w-8 shrink-0 place-items-center rounded-full", m.role === "user" ? "bg-card-raised" : "bg-gradient-to-br from-brand to-brand-deep")}>
-                {m.role === "user" ? <User className="h-4 w-4 text-ink-muted" aria-hidden /> : <Bot className="h-4 w-4 text-white" aria-hidden />}
+                {m.role === "user" ? <User className="h-4 w-4 text-ink-muted" aria-hidden /> : <Bot className="h-4 w-4 text-canvas" aria-hidden />}
               </div>
               <div className={cx("max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed",
                 m.role === "user" ? "rounded-tr-sm bg-brand/20 text-ink" : "rounded-tl-sm border border-card-line bg-canvas/60 text-ink-muted")}>
@@ -150,7 +150,7 @@ export default function Assistant() {
 
           {sending && (
             <div className="flex gap-3" role="status">
-              <div className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-brand to-brand-deep"><Bot className="h-4 w-4 text-white" aria-hidden /></div>
+              <div className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-brand to-brand-deep"><Bot className="h-4 w-4 text-canvas" aria-hidden /></div>
               <div className="flex items-center gap-1 rounded-2xl border border-card-line bg-canvas/60 px-4 py-3">
                 <span className="sr-only">Assistant is typing</span>
                 {[0, 1, 2].map((d) => <span key={d} className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand-soft" style={{ animationDelay: `${d * 120}ms` }} aria-hidden />)}

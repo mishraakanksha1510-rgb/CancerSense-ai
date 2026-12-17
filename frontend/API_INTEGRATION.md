@@ -50,8 +50,8 @@ TypeScript types in `src/api/types.ts` mirror those schemas.
 - **Validation:** the form enforces the backend's definitional rules (worst ≥ mean, size > 0) and lists `GET /model-info` → `validation_rules`.
 - **Assistant label:** "Help Assistant" unless `/health` → `chatbot.enabled` is true.
 - `warnings[]` from `/predict` and `/compare-models` are de-duplicated and all shown verbatim.
-- SHAP: purple `#A33CFF` = toward Malignant and cyan `#1A9FC0` = toward Benign. Units come from `output_space`.
-- Model colours are fixed per model: LR `#A33CFF`, SVM `#1A9FC0`, RF `#C08328`.
+- SHAP: orange-red `#D9603F` = toward Malignant and teal `#1E9BA3` = toward Benign. Units come from `output_space`.
+- Model colours are fixed per model: LR `#B08E1C` (gold), SVM `#1E9BA3` (teal), RF `#D2483C` (red); validated for the dark-green card surface, always shown with legends/tables.
 
 ## Not used by the frontend
 

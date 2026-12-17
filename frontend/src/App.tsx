@@ -1,5 +1,6 @@
 import { Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
+import About from "./pages/About";
 import Assistant from "./pages/Assistant";
 import Dataset from "./pages/Dataset";
 import ImageResearch from "./pages/ImageResearch";
@@ -27,6 +28,7 @@ export default function App() {
         <Route path="reports" element={<Reports />} />
         <Route path="image-research" element={<ImageResearch />} />
         <Route path="learn" element={<Learn />} />
+        <Route path="about" element={<About />} />
         <Route path="dataset" element={<Dataset />} />
         <Route path="methodology" element={<Methodology />} />
         <Route path="responsible-ai" element={<ResponsibleAI />} />

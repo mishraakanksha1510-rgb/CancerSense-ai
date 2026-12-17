@@ -8,14 +8,14 @@
 
 html,
 body {
-  background: #090611;
-  color: #f5f3fa;
+  background: #04120d;
+  color: #f2f7f5;
 }
 
 body {
   background-image:
-    radial-gradient(1200px 600px at 85% -10%, rgba(163, 60, 255, 0.12), transparent 60%),
-    radial-gradient(900px 500px at -10% 110%, rgba(66, 217, 245, 0.07), transparent 60%);
+    radial-gradient(1200px 600px at 85% -10%, rgba(46, 229, 157, 0.10), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(45, 212, 191, 0.06), transparent 60%);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }

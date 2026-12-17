@@ -43,7 +43,7 @@ type Variant = "primary" | "secondary" | "ghost";
 export function Button({ variant = "primary", loading, children, className, ...rest }:
   ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; loading?: boolean }) {
   const styles: Record<Variant, string> = {
-    primary: "bg-gradient-to-r from-brand to-brand-deep text-white shadow-glow hover:brightness-110",
+    primary: "bg-gradient-to-r from-brand to-brand-deep text-canvas shadow-glow hover:brightness-110",
     secondary: "border border-card-line bg-card-raised text-ink hover:border-brand/60",
     ghost: "text-ink-muted hover:bg-card-raised hover:text-ink",
   };
@@ -62,7 +62,7 @@ export function Button({ variant = "primary", loading, children, className, ...r
 
 export function ButtonLink({ to, children, variant = "primary" }: { to: string; children: ReactNode; variant?: Variant }) {
   const styles = variant === "primary"
-    ? "bg-gradient-to-r from-brand to-brand-deep text-white shadow-glow hover:brightness-110"
+    ? "bg-gradient-to-r from-brand to-brand-deep text-canvas shadow-glow hover:brightness-110"
     : "border border-card-line bg-card-raised text-ink hover:border-brand/60";
   return (
     <Link to={to} className={cx("focus-ring inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition", styles)}>
