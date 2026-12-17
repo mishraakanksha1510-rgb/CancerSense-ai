@@ -4,7 +4,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
-import { HeroArt, ScanArt, Wave } from "../components/art";
+import { HeroArt, NucleiArt, Wave } from "../components/art";
 import { ImportanceBars, MetricBars } from "../components/charts";
 import { Button, ButtonLink, Card, Disclaimer, ErrorState, Loading, Notice, Stat } from "../components/ui";
 import { useBackend } from "../context/BackendContext";
@@ -95,13 +95,13 @@ export default function Dashboard() {
         </div>
         <div className="grid items-center gap-6 px-5 py-6 sm:px-7 lg:grid-cols-[1.1fr_1fr_auto]">
           <div>
-            <h3 className="font-display text-2xl font-semibold text-ink">Breast Cancer Prediction</h3>
-            <p className="mt-2 max-w-md text-base text-ink-muted">Enter the 30 WDBC measurements to get a research classification with a detailed explanation.</p>
+            <h3 className="font-display text-2xl font-semibold text-ink">Cell Nucleus Analysis</h3>
+            <p className="mt-2 max-w-md text-base text-ink-muted">Enter 30 cell-nucleus measurements — radius, texture, concavity and more — to get a research classification with a detailed explanation.</p>
             <Link to="/predict" className="focus-ring mt-5 inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 font-semibold text-canvas shadow-glow transition hover:brightness-110">
               Go to Prediction <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </div>
-          <ScanArt className="mx-auto h-44 w-full max-w-sm" />
+          <NucleiArt className="mx-auto h-44 w-full max-w-sm" />
           <ul className="space-y-4 border-card-line lg:border-l lg:pl-7">
             {[{ icon: CheckCircle2, t: "Transparent Results" }, { icon: ShieldCheck, t: "Safety First" }, { icon: Atom, t: "Powered by ML" }].map(({ icon: Icon, t }) => (
               <li key={t} className="flex items-center gap-3 text-base text-ink"><Icon className="h-6 w-6 text-brand" aria-hidden />{t}</li>

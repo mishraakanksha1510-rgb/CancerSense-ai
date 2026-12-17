@@ -136,6 +136,74 @@ export function ScanArt({ className = "" }: { className?: string }) {
   );
 }
 
+/** Irregular nucleus outline (deterministic), as a closed SVG path around (cx, cy). */
+function nucleusPath(cx: number, cy: number, r: number, a: number, b: number) {
+  const pts = Array.from({ length: 48 }, (_, i) => {
+    const t = (i / 48) * Math.PI * 2;
+    const rr = r * (1 + 0.09 * Math.sin(3 * t + a) + 0.05 * Math.sin(5 * t + b) - 0.07 * Math.max(0, Math.sin(2 * t + a + b)) ** 6);
+    return `${(cx + Math.cos(t) * rr).toFixed(1)} ${(cy + Math.sin(t) * rr * 0.86).toFixed(1)}`;
+  });
+  return `M ${pts.join(" L ")} Z`;
+}
+
+/** Microscopy-style illustration of cell nuclei with the measurements the WDBC features describe. */
+export function NucleiArt({ className = "" }: { className?: string }) {
+  const id = useId().replace(/:/g, "");
+  const others = [
+    { cx: 62, cy: 60, r: 26, a: 1.1, b: 2.3 }, { cx: 250, cy: 52, r: 22, a: 2.4, b: 0.7 },
+    { cx: 70, cy: 158, r: 20, a: 0.3, b: 1.9 }, { cx: 245, cy: 155, r: 28, a: 3.0, b: 1.2 },
+    { cx: 128, cy: 30, r: 14, a: 1.7, b: 2.8 }, { cx: 186, cy: 178, r: 15, a: 0.9, b: 0.4 },
+  ];
+  const main = { cx: 155, cy: 100, r: 50, a: 0.6, b: 1.5 };
+  const concave = [[118, 78], [196, 120], [139, 139]];
+  return (
+    <svg viewBox="0 0 300 200" className={className} aria-hidden>
+      <defs>
+        <radialGradient id={`nuc-${id}`} cx="0.42" cy="0.38" r="0.7">
+          <stop offset="0" stopColor="#5EEAD4" stopOpacity="0.55" /><stop offset="1" stopColor="#0F9F6E" stopOpacity="0.12" />
+        </radialGradient>
+        <radialGradient id={`main-${id}`} cx="0.42" cy="0.38" r="0.75">
+          <stop offset="0" stopColor="#7CF2C4" stopOpacity="0.55" /><stop offset="1" stopColor="#0F9F6E" stopOpacity="0.2" />
+        </radialGradient>
+        <pattern id={`chrom-${id}`} width="7" height="7" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1.1" fill="#D7FFF0" opacity="0.35" /><circle cx="5.5" cy="5" r="0.8" fill="#04120D" opacity="0.45" />
+        </pattern>
+        <filter id={`glow-${id}`}><feGaussianBlur stdDeviation="2.2" /></filter>
+        <radialGradient id={`fade-${id}`} cx="0.5" cy="0.5" r="0.62">
+          <stop offset="0.6" stopColor="#fff" /><stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+        <mask id={`mask-${id}`}><rect width="300" height="200" fill={`url(#fade-${id})`} /></mask>
+        <pattern id={`grid-${id}`} width="16" height="16" patternUnits="userSpaceOnUse">
+          <path d="M16 0H0V16" fill="none" stroke="#2EE59D" strokeOpacity="0.08" />
+        </pattern>
+      </defs>
+      <g mask={`url(#mask-${id})`}>
+        <rect width="300" height="200" fill={`url(#grid-${id})`} />
+        {others.map((n, i) => (
+          <g key={i} opacity="0.75">
+            <path d={nucleusPath(n.cx, n.cy, n.r, n.a, n.b)} fill={`url(#nuc-${id})`} stroke="#2DD4BF" strokeOpacity="0.55" strokeWidth="1.2" />
+            <path d={nucleusPath(n.cx, n.cy, n.r, n.a, n.b)} fill={`url(#chrom-${id})`} />
+          </g>
+        ))}
+        {/* highlighted nucleus with a traced contour */}
+        <path d={nucleusPath(main.cx, main.cy, main.r, main.a, main.b)} fill={`url(#main-${id})`} />
+        <path d={nucleusPath(main.cx, main.cy, main.r, main.a, main.b)} fill={`url(#chrom-${id})`} />
+        <path d={nucleusPath(main.cx, main.cy, main.r, main.a, main.b)} fill="none" stroke="#B9FBE3" strokeWidth="3" strokeOpacity="0.8" filter={`url(#glow-${id})`} />
+        <path d={nucleusPath(main.cx, main.cy, main.r, main.a, main.b)} fill="none" stroke="#E6FFF6" strokeWidth="1.2" strokeDasharray="4 3" />
+        {/* radius measurement */}
+        <line x1={main.cx} y1={main.cy} x2={main.cx + main.r * 1.02} y2={main.cy - 4} stroke="#F2F7F5" strokeWidth="1.3" strokeDasharray="3 2" />
+        <circle cx={main.cx} cy={main.cy} r="2.6" fill="#F2F7F5" />
+        <text x={main.cx + 16} y={main.cy - 8} fill="#F2F7F5" fontSize="10" fontFamily="Inter, sans-serif">radius</text>
+        {/* concave points */}
+        {concave.map(([x, y], i) => (
+          <g key={i}><circle cx={x} cy={y} r="5" fill="#D9603F" opacity="0.35" /><circle cx={x} cy={y} r="2.4" fill="#FF8B78" /></g>
+        ))}
+        <text x="96" y="70" fill="#FF8B78" fontSize="9" fontFamily="Inter, sans-serif">concave points</text>
+      </g>
+    </svg>
+  );
+}
+
 export function Wave({ className = "", phase = 0 }: { className?: string; phase?: number }) {
   const id = useId().replace(/:/g, "");
   const d = Array.from({ length: 41 }, (_, i) => {
