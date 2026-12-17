@@ -14,6 +14,7 @@ Run `python -m app.services.explainability` to (re)build global importance.
 """
 
 import json
+import threading
 from functools import lru_cache
 
 import numpy as np
@@ -41,6 +42,9 @@ class ModelExplainer:
     def __init__(self, name: str, model, background: pd.DataFrame):
         self.name = name
         self.model = model
+        # SHAP explainers keep per-call state (KernelExplainer) and the seed is global, so concurrent
+        # API requests must not run the same explainer at the same time.
+        self._lock = threading.Lock()
         pipe = model.base
         clf = pipe.named_steps["clf"]
         if name == "logistic_regression":
@@ -68,11 +72,12 @@ class ModelExplainer:
 
     def shap_values(self, X: pd.DataFrame) -> tuple[np.ndarray, float]:
         data = self._prep(X)
-        if self.kind == "KernelExplainer":
-            np.random.seed(RANDOM_STATE)  # KernelExplainer samples coalitions randomly
-            vals = self.explainer.shap_values(data, nsamples=KERNEL_NSAMPLES, silent=True)
-        else:
-            vals = self.explainer.shap_values(data)
+        with self._lock:
+            if self.kind == "KernelExplainer":
+                np.random.seed(RANDOM_STATE)  # KernelExplainer samples coalitions randomly
+                vals = self.explainer.shap_values(data, nsamples=KERNEL_NSAMPLES, silent=True)
+            else:
+                vals = self.explainer.shap_values(data)
         base = self.explainer.expected_value
         if isinstance(vals, list):  # older SHAP: one array per class
             vals, base = vals[1], base[1]
