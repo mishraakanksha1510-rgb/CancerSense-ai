@@ -3,17 +3,22 @@
  * illustration, wave ornaments). Purely decorative: all elements are aria-hidden and carry no data.
  */
 
+import { useId } from "react";
+
 const RIBBON = "M 28 134 L 63 70 C 80 40 71 10 50 10 C 29 10 20 40 37 70 L 72 134";
 
+// SVG ids must be unique per instance: the logo and waves render twice (desktop sidebar + mobile header), and a
+// url(#id) that resolves to the copy inside a display:none container does not paint.
 export function RibbonLogo({ className = "h-12 w-9" }: { className?: string }) {
+  const id = useId().replace(/:/g, "");
   return (
     <svg viewBox="0 0 100 140" className={className} aria-hidden>
       <defs>
-        <linearGradient id="rl-g" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={`rl-g-${id}`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#7CF2C4" /><stop offset="1" stopColor="#0F9F6E" />
         </linearGradient>
       </defs>
-      <path d={RIBBON} fill="none" stroke="url(#rl-g)" strokeWidth="17" strokeLinejoin="round" />
+      <path d={RIBBON} fill="none" stroke={`url(#rl-g-${id})`} strokeWidth="17" strokeLinejoin="round" />
       <path d="M 46 96 L 54 82" stroke="#04120D" strokeWidth="3" opacity="0.5" />
     </svg>
   );
@@ -132,6 +137,7 @@ export function ScanArt({ className = "" }: { className?: string }) {
 }
 
 export function Wave({ className = "", phase = 0 }: { className?: string; phase?: number }) {
+  const id = useId().replace(/:/g, "");
   const d = Array.from({ length: 41 }, (_, i) => {
     const x = (i / 40) * 300;
     const y = 22 + Math.sin(i / 40 * Math.PI * 2.2 + phase) * 8 + Math.sin(i / 40 * Math.PI * 5 + phase) * 3;
@@ -139,8 +145,8 @@ export function Wave({ className = "", phase = 0 }: { className?: string; phase?
   }).join(" ");
   return (
     <svg viewBox="0 0 300 44" className={className} preserveAspectRatio="none" aria-hidden>
-      <defs><linearGradient id={`wv-${phase}`} x1="0" x2="1"><stop offset="0" stopColor="#2EE59D" stopOpacity="0.15" /><stop offset="1" stopColor="#2EE59D" stopOpacity="0.9" /></linearGradient></defs>
-      <path d={d} fill="none" stroke={`url(#wv-${phase})`} strokeWidth="2" />
+      <defs><linearGradient id={`wv-${id}`} x1="0" x2="1"><stop offset="0" stopColor="#2EE59D" stopOpacity="0.15" /><stop offset="1" stopColor="#2EE59D" stopOpacity="0.9" /></linearGradient></defs>
+      <path d={d} fill="none" stroke={`url(#wv-${id})`} strokeWidth="2" />
     </svg>
   );
 }
