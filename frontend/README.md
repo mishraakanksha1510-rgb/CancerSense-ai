@@ -67,7 +67,7 @@ The FastAPI backend is **not** deployed by this project. Deploy it separately an
 | `/results` | **Results:** research classification, calibrated probability with the uncertainty band, every warning, four reliability checks, all-model table, model information, limitations | Uses the responses stored from the Prediction page; can retry `/compare-models` |
 | `/explain` | **Explainability:** per-sample SHAP (diverging bar chart and a 30-row table), with a model and top-k picker, plus global importance | `/explain`, `/feature-importance` |
 | `/models` | **Model Comparison:** test metrics, ROC curves, confusion matrices, the repeated-CV SVM vs. LR study, the second-opinion warning study, and your sample's model agreement | `/model-performance` |
-| `/assistant` | **AI Assistant:** chat showing the mode, cited sources, safety flags and suggested questions | `/health`, `/chat` |
+| `/assistant` | **Help Assistant** (labelled **AI Assistant** only when the backend reports an active LLM): chat showing the mode, cited sources, safety flags and suggested questions | `/health`, `/chat` |
 | `/reports` | **Reports:** PDF download for the latest analysis, with an optional non-identifying label | `/report` |
 
 The latest analysis (your input plus the backend's responses) is kept in `sessionStorage` for the current tab only, so a page refresh doesn't lose it. Chat history is kept the same way. Nothing else is persisted.
@@ -77,7 +77,13 @@ The latest analysis (your input plus the backend's responses) is kept in `sessio
 - **Wording:** results are called a *research classification* ("Malignant-like pattern"), never a diagnosis. A disclaimer appears on every results page and in the footer.
 - **Probability display:** probabilities are labelled *calibrated probability*, show the backend's interpretation text, and display as `>0.999` / `<0.001` instead of 100% or 0%.
 - **Uncertain results:** if the result falls inside the uncertainty band, the headline becomes **"Uncertain — model abstains"**.
-- **Needs caution:** a result is marked this way if any check is raised: uncertainty, out-of-distribution, second opinion disagrees, or models disagree. Every backend warning is shown verbatim.
+- **Reliability status:** the backend's `reliability` field (the more severe of `/predict` and `/compare-models`, the same rule the PDF uses) drives the badge:
+  - **Not reliable** for out-of-distribution input. The headline becomes "No reliable classification", and the probability is withheld unless the user explicitly reveals the raw output.
+  - **Needs caution** whenever any warning exists.
+  - **No warnings raised** only when there are none.
+
+  Every backend warning is shown verbatim.
+- **Input validation:** the form enforces the same definitional rules as the backend: worst ≥ mean, and size > 0.
 - **Agreement:** the "agreement does not prove correctness" note is always shown with model comparisons.
 - **SHAP:** explanations show the units, whether the explainer is exact or approximate, and the "not causation" notes.
 - **Model comparison:** the page presents SVM vs. Logistic Regression as a statistical tie and explains the second-opinion check's roughly 10% false-alarm rate.

@@ -9,6 +9,7 @@ import { useAnalysis, type Analysis } from "../context/AnalysisContext";
 import { useBackend } from "../context/BackendContext";
 import { FEATURE_NAMES, featureLabel } from "../lib/features";
 import { MODEL_COLORS, dateTime, num, prob } from "../lib/format";
+import { RELIABILITY_LABEL, overallReliability } from "../lib/reliability";
 
 type CheckState = "ok" | "caution" | "unknown";
 
@@ -26,7 +27,7 @@ function Check({ title, state, children }: { title: string; state: CheckState; c
   );
 }
 
-function ComparisonTable({ c }: { c: CompareResponse }) {
+function ComparisonTable({ c, showP }: { c: CompareResponse; showP: boolean }) {
   return (
     <div className="overflow-x-auto">
       <table className="table-base">
@@ -39,7 +40,7 @@ function ComparisonTable({ c }: { c: CompareResponse }) {
                 {m.model_display_name}{m.is_primary_model && <span className="ml-2 text-xs text-accent">primary</span>}
               </td>
               <td>{m.predicted_class}-like</td>
-              <td>{prob(m.probability_malignant)}</td>
+              <td>{showP ? prob(m.probability_malignant) : "withheld"}</td>
               <td className="whitespace-nowrap">{m.uncertainty_band.lower.toFixed(2)}–{m.uncertainty_band.upper.toFixed(2)}</td>
               <td>{m.is_uncertain ? <Badge tone="warn">yes</Badge> : "no"}</td>
             </tr>
@@ -62,7 +63,12 @@ function ResultView({ a }: { a: Analysis }) {
   const ood = p.out_of_distribution.is_out_of_distribution;
   const secondOpinion = p.class_consistency.available ? p.class_consistency.agrees_with_prediction === false : null;
   const disagree = c ? !c.agreement.all_agree : null;
-  const caution = uncertain || ood || secondOpinion === true || disagree === true;
+  // Older stored analyses (before the reliability field existed) fall back to a conservative status.
+  const rel = p.reliability ? overallReliability(p, c)
+    : { level: "caution" as const, show_probability: !ood, reasons: [], summary: "Re-run this analysis for the full reliability status." };
+  const caution = rel.level !== "no_flags";
+  const [showRaw, setShowRaw] = useState(false);
+  const showP = rel.show_probability || showRaw;
 
   const retryCompare = async () => {
     setRetrying(true);
@@ -98,7 +104,12 @@ function ResultView({ a }: { a: Analysis }) {
         <div className="grid gap-6 lg:grid-cols-5">
           <div className="lg:col-span-2">
             <p className="label">Research classification</p>
-            {uncertain ? (
+            {rel.level === "unreliable" ? (
+              <>
+                <h2 id="headline" className="mt-2 font-display text-3xl font-semibold text-status-danger">No reliable classification</h2>
+                <p className="mt-1 text-sm text-ink-muted">The input is outside the data the model was trained on, so its output cannot be trusted.</p>
+              </>
+            ) : uncertain ? (
               <>
                 <h2 id="headline" className="mt-2 font-display text-3xl font-semibold text-status-warn">Uncertain — model abstains</h2>
                 <p className="mt-1 text-sm text-ink-muted">Leaning {p.predicted_class.toLowerCase()} ({p.predicted_class}-like pattern), but inside the uncertainty band.</p>
@@ -110,18 +121,37 @@ function ResultView({ a }: { a: Analysis }) {
               </>
             )}
             <div className="mt-4 flex flex-wrap gap-2">
-              {caution ? <Badge tone="warn"><ShieldAlert className="h-3 w-3" aria-hidden /> Needs caution</Badge> : <Badge tone="neutral">No reliability flags raised</Badge>}
+              <Badge tone={rel.level === "unreliable" ? "danger" : rel.level === "caution" ? "warn" : "neutral"}>
+                {caution && <ShieldAlert className="h-3 w-3" aria-hidden />} {RELIABILITY_LABEL[rel.level]}
+              </Badge>
               <Badge tone="brand">{p.model_display_name}{p.is_primary_model ? " · primary" : ""}</Badge>
             </div>
           </div>
           <div className="lg:col-span-3">
-            <div className="flex items-baseline justify-between">
-              <p className="label">Calibrated probability of malignant</p>
-              <p className="font-display text-3xl font-semibold tabular-nums text-ink">{prob(p.probability.malignant)}</p>
-            </div>
-            <div className="mt-4"><ProbabilityMeter p={p.probability.malignant} band={p.uncertainty.band} threshold={p.decision_threshold} /></div>
-            <p className="mt-3 text-xs leading-relaxed text-ink-muted">{p.probability.interpretation}</p>
-            <p className="mt-1 text-xs text-ink-faint">P(benign) {prob(p.probability.benign)} · {p.probability.calibration_method}</p>
+            <p className="mb-3 text-sm text-ink-muted">{rel.summary}</p>
+            {showP ? (
+              <>
+                <div className="flex items-baseline justify-between">
+                  <p className="label">Calibrated probability of malignant{!rel.show_probability && " — NOT RELIABLE"}</p>
+                  <p className={cx("font-display text-3xl font-semibold tabular-nums", rel.show_probability ? "text-ink" : "text-ink-faint line-through")}>{prob(p.probability.malignant)}</p>
+                </div>
+                <div className="mt-4"><ProbabilityMeter p={p.probability.malignant} band={p.uncertainty.band} threshold={p.decision_threshold} /></div>
+                <p className="mt-3 text-xs leading-relaxed text-ink-muted">{p.probability.interpretation}</p>
+                <p className="mt-1 text-xs text-ink-faint">P(benign) {prob(p.probability.benign)} · {p.probability.calibration_method}</p>
+              </>
+            ) : (
+              <div className="rounded-xl border border-status-danger/40 bg-status-danger/5 p-4">
+                <p className="label">Calibrated probability of malignant</p>
+                <p className="mt-1 font-display text-2xl font-semibold text-status-danger">Withheld</p>
+                <p className="mt-1 text-xs text-ink-muted">Probabilities are only meaningful for inputs similar to the training data.</p>
+              </div>
+            )}
+            {!rel.show_probability && (
+              <button onClick={() => setShowRaw((s) => !s)} aria-pressed={showRaw}
+                className="focus-ring mt-3 rounded text-xs text-accent hover:underline">
+                {showRaw ? "Hide raw model output" : "Show raw model output anyway (not reliable)"}
+              </button>
+            )}
           </div>
         </div>
       </section>
@@ -167,7 +197,7 @@ function ResultView({ a }: { a: Analysis }) {
                   ...p.out_of_distribution.rare_features.map((f) => ({ ...f, s: "outer 1% tail" }))].map((f) => (
                   <tr key={f.feature}>
                     <td className="text-ink">{featureLabel(f.feature)}</td>
-                    <td>{num(f.value, 5)}</td>
+                    <td>{String(f.value)}</td>
                     <td className="whitespace-nowrap">{num(f.train_min, 4)} – {num(f.train_max, 4)}</td>
                     <td>{f.z_score.toFixed(2)}</td>
                     <td><Badge tone={f.s === "outside range" ? "danger" : "warn"}>{f.s}</Badge></td>
@@ -184,7 +214,7 @@ function ResultView({ a }: { a: Analysis }) {
         actions={c ? <Badge tone={c.agreement.all_agree ? "neutral" : "warn"}>{c.agreement.all_agree ? "All agree" : "Disagree"}</Badge> : undefined}>
         {c ? (
           <>
-            <ComparisonTable c={c} />
+            <ComparisonTable c={c} showP={showP} />
             <p className="mt-3 text-xs text-ink-muted">{c.agreement.note}</p>
           </>
         ) : (

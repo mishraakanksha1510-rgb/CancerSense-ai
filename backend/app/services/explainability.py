@@ -27,7 +27,13 @@ from app.services.prediction import (
 )
 
 GLOBAL_PATH = MODELS_DIR / "global_importance.json"
-KERNEL_NSAMPLES = 1000
+# KernelExplainer settings (SVM). SHAP 0.51 defaults to l1_reg="num_features(10)", which keeps only 10 features
+# and forces the other 20 contributions to exactly 0 while still satisfying additivity, so the 10 kept features
+# absorb the credit of all 30. We disable that feature selection (l1_reg=0) so all 30 features are estimated.
+# analysis/shap_audit.py (training samples only): with l1_reg=0, nsamples=2048 deviates ~0.2% from a
+# 20,000-sample reference, has seed-to-seed SD ~0.16% and identical top-5 features, at ~0.3 s per explanation.
+KERNEL_NSAMPLES = 2048
+KERNEL_L1_REG = 0
 
 INTERPRETATION_NOTES = [
     "Positive SHAP values push this model's output toward Malignant; negative values push toward Benign.",
@@ -75,7 +81,7 @@ class ModelExplainer:
         with self._lock:
             if self.kind == "KernelExplainer":
                 np.random.seed(RANDOM_STATE)  # KernelExplainer samples coalitions randomly
-                vals = self.explainer.shap_values(data, nsamples=KERNEL_NSAMPLES, silent=True)
+                vals = self.explainer.shap_values(data, nsamples=KERNEL_NSAMPLES, l1_reg=KERNEL_L1_REG, silent=True)
             else:
                 vals = self.explainer.shap_values(data)
         base = self.explainer.expected_value

@@ -58,8 +58,14 @@ export default function ModelComparison() {
     <div className="space-y-6">
       <PageHeader
         title="Model comparison"
-        subtitle="Real evaluation results for Logistic Regression, Random Forest and SVM, from GET /model-performance. Model selection used training data only; the test set was used once for final evaluation."
+        subtitle="Real evaluation results for Logistic Regression, Random Forest and SVM, from GET /model-performance. Model training, tuning and selection used training data only."
       />
+
+      {d.test_set_usage && (
+        <Notice tone="warn" title="How the held-out test set has been used">
+          <ul className="list-disc space-y-1 pl-5">{d.test_set_usage.map((t) => <li key={t}>{t}</li>)}</ul>
+        </Notice>
+      )}
 
       <Notice tone="info" title="Agreement is not correctness">
         All three models were trained on the same training samples and can make the same mistake with high
@@ -182,7 +188,9 @@ export default function ModelComparison() {
           <>
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <Badge tone={analysis.comparison.agreement.all_agree ? "neutral" : "warn"}>{analysis.comparison.agreement.all_agree ? "All three models agree" : "Models disagree"}</Badge>
-              <span className="text-xs text-ink-muted">P(malignant) range {prob(analysis.comparison.agreement.probability_malignant_range.min)} – {prob(analysis.comparison.agreement.probability_malignant_range.max)}</span>
+              {analysis.prediction.reliability?.show_probability === false
+                ? <span className="text-xs text-status-danger">Input is out of distribution — probabilities withheld (not reliable)</span>
+                : <span className="text-xs text-ink-muted">P(malignant) range {prob(analysis.comparison.agreement.probability_malignant_range.min)} – {prob(analysis.comparison.agreement.probability_malignant_range.max)}</span>}
             </div>
             <div className="overflow-x-auto">
               <table className="table-base">
@@ -191,7 +199,7 @@ export default function ModelComparison() {
                   {analysis.comparison.models.map((m) => (
                     <tr key={m.model}>
                       <td className="text-ink"><Swatch m={m.model} />{m.model_display_name}</td>
-                      <td>{m.predicted_class}-like</td><td>{prob(m.probability_malignant)}</td>
+                      <td>{m.predicted_class}-like</td><td>{analysis.prediction.reliability?.show_probability === false ? "withheld" : prob(m.probability_malignant)}</td>
                       <td>{m.is_uncertain ? <Badge tone="warn">yes</Badge> : "no"}</td>
                     </tr>
                   ))}

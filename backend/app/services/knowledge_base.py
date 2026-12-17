@@ -105,7 +105,9 @@ ENTRIES = [
                  "split once into a training set (80%) and a held-out test set (20%), stratified so both keep the same "
                  "benign/malignant ratio. Everything - scaling, hyper-parameter tuning with 5-fold cross-validation, "
                  "model selection, probability calibration and the uncertainty threshold - uses training data only. "
-                 "The test set is used once, at the end, to estimate performance on unseen samples. Feature scaling "
+                 "The test set was first used for the final evaluation of the models. It was later inspected to "
+                 "analyse errors, which led to adding a 'second-opinion' warning, so the test results for that warning "
+                 "are not independent evidence and the test metrics should be read as somewhat optimistic. Feature scaling "
                  "(StandardScaler) is done inside a scikit-learn Pipeline so information from validation folds cannot "
                  "leak into training. Models are trained once and saved; the API never retrains on a request."),
         "sources": ["sklearn_models", "sklearn_eval"],

@@ -13,7 +13,7 @@ const NAV = [
   { to: "/results", label: "Results", icon: Activity },
   { to: "/explain", label: "Explainability", icon: Sparkles },
   { to: "/models", label: "Model Comparison", icon: GitCompareArrows },
-  { to: "/assistant", label: "AI Assistant", icon: Bot },
+  { to: "/assistant", label: "Help Assistant", icon: Bot }, // renamed to "AI Assistant" only when an LLM is active
   { to: "/reports", label: "Reports", icon: FileText },
 ];
 
@@ -59,9 +59,12 @@ function Brand() {
 }
 
 function Nav({ onNavigate }: { onNavigate?: () => void }) {
+  const { health } = useBackend();
+  const llm = !!health.data?.chatbot.enabled;
   return (
     <nav aria-label="Main" className="flex flex-col gap-1">
-      {NAV.map(({ to, label, icon: Icon, end }) => (
+      {NAV.map(({ to, label: base, icon: Icon, end }) => ({ to, Icon, end, label: to === "/assistant" && llm ? "AI Assistant" : base }))
+        .map(({ to, label, Icon, end }) => (
         <NavLink
           key={to}
           to={to}

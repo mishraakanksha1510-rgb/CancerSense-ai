@@ -43,11 +43,12 @@ TypeScript types in `src/api/types.ts` mirror those schemas.
 - `probability.malignant` / `benign`: `prob()`, which shows `>0.999` / `<0.001` at the extremes, plus `probability.interpretation`.
 - Test metrics (accuracy, recall, …): `metric()`, exact to 3 decimals. These are empirical rates, not model probabilities.
 - `uncertainty.is_uncertain === true`: the headline becomes "Uncertain — model abstains".
-- **"Needs caution"** is shown if any of these holds:
-  - `uncertainty.is_uncertain`
-  - `out_of_distribution.is_out_of_distribution`
-  - `class_consistency.agrees_with_prediction === false`
-  - `!comparison.agreement.all_agree`
+- **Badge and headline** come from `reliability.level`, taking the more severe of `/predict` and `/compare-models`; this is `src/lib/reliability.ts`, and the PDF report uses the same rule:
+  - `unreliable`: "Not reliable", the headline "No reliable classification", and the probability withheld (`show_probability: false`). Only an explicit "show raw model output" toggle reveals it, marked NOT RELIABLE.
+  - `caution`: "Needs caution". Any warning applies.
+  - `no_flags`: "No warnings raised", only when there are no warnings at all.
+- **Validation:** the form enforces the backend's definitional rules (worst ≥ mean, size > 0) and lists `GET /model-info` → `validation_rules`.
+- **Assistant label:** "Help Assistant" unless `/health` → `chatbot.enabled` is true.
 - `warnings[]` from `/predict` and `/compare-models` are de-duplicated and all shown verbatim.
 - SHAP: purple `#A33CFF` = toward Malignant and cyan `#1A9FC0` = toward Benign. Units come from `output_space`.
 - Model colours are fixed per model: LR `#A33CFF`, SVM `#1A9FC0`, RF `#C08328`.

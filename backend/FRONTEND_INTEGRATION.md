@@ -256,6 +256,11 @@ Use `models_ready` to enable the form, and `chatbot.enabled` / `chatbot.provider
       }
     }
   ],
+  "validation_rules": [
+    "All 30 features are required, numeric, finite and >= 0 (they are physical measurements).",
+    "For each of the 10 measurements, the 'worst' value must be >= the 'mean' value: WDBC defines 'worst' as the mean of the three largest values, which can never be below the mean of all values.",
+    "Mean and worst radius, perimeter and area must be > 0: a traced cell nucleus has a positive size."
+  ],
   "versions": {
     "scikit-learn": "1.9.1",
     "numpy": "2.4.6",
@@ -265,7 +270,7 @@ Use `models_ready` to enable the form, and `chatbot.enabled` / `chatbot.provider
 }
 ```
 
-_Shortened for readability (the real response is longer): `$.features` shortened to 3 of 30 items._
+_Shortened for readability (the real response is longer): `$.features` shortened to 3 of 30 items; `$.validation_rules` shortened to 3 of 4 items._
 
 Use `features[].display_name` as labels and `train_range` for hints (values outside `min`–`max` will trigger an out-of-distribution warning, they are not rejected).
 
@@ -331,6 +336,12 @@ Use `features[].display_name` as labels and `train_range` for hints (values outs
     "message": "Second-opinion check agrees: the input is closer to the malignant training samples. This does not confirm the prediction is correct.",
     "evidence": "On out-of-fold training predictions of the primary model, this check flagged 68% of confident errors (and 86% of confident missed malignant cases) while flagging 8% of correct predictions.",
     "limitations": "This is a simple statistical second opinion (distance to each class's training distribution). It was proposed after inspecting a high-confidence test-set false negative and adopted because it met pre-registered criteria on out-of-fold training predictions; its test-set behaviour is therefore not independent evidence. It also flags about 1 in 10 correct predictions (8% on training data, 10% on the held-out test set), and when it agrees with the model the result can still be wrong."
+  },
+  "reliability": {
+    "level": "caution",
+    "show_probability": true,
+    "reasons": [],
+    "summary": "Needs caution: one or more warnings apply to this result (see warnings)."
   },
   "warnings": [
     "1 feature(s) are in the outer 1% tails of the training data; interpret with extra caution."
@@ -400,6 +411,14 @@ Use `features[].display_name` as labels and `train_range` for hints (values outs
     "evidence": "On out-of-fold training predictions of the primary model, this check flagged 68% of confident errors (and 86% of confident missed malignant cases) while flagging 8% of correct predictions.",
     "limitations": "This is a simple statistical second opinion (distance to each class's training distribution). It was proposed after inspecting a high-confidence test-set false negative and adopted because it met pre-registered criteria on out-of-fold training predictions; its test-set behaviour is therefore not independent evidence. It also flags about 1 in 10 correct predictions (8% on training data, 10% on the held-out test set), and when it agrees with the model the result can still be wrong."
   },
+  "reliability": {
+    "level": "caution",
+    "show_probability": true,
+    "reasons": [
+      "uncertain"
+    ],
+    "summary": "Needs caution: one or more warnings apply to this result (see warnings)."
+  },
   "warnings": [
     "UNCERTAIN: the calibrated probability (0.46) lies inside the uncertainty band (0.43-0.57). The model should be treated as abstaining on this sample.",
     "1 feature(s) are in the outer 1% tails of the training data; interpret with extra caution."
@@ -460,6 +479,14 @@ Use `features[].display_name` as labels and `train_range` for hints (values outs
     "message": "SECOND OPINION DISAGREES: the model predicts Benign, but the input's measurements are statistically closer to the malignant training samples. Treat this result as unreliable.",
     "evidence": "On out-of-fold training predictions of the primary model, this check flagged 68% of confident errors (and 86% of confident missed malignant cases) while flagging 8% of correct predictions.",
     "limitations": "This is a simple statistical second opinion (distance to each class's training distribution). It was proposed after inspecting a high-confidence test-set false negative and adopted because it met pre-registered criteria on out-of-fold training predictions; its test-set behaviour is therefore not independent evidence. It also flags about 1 in 10 correct predictions (8% on training data, 10% on the held-out test set), and when it agrees with the model the result can still be wrong."
+  },
+  "reliability": {
+    "level": "caution",
+    "show_probability": true,
+    "reasons": [
+      "second_opinion_disagrees"
+    ],
+    "summary": "Needs caution: one or more warnings apply to this result (see warnings)."
   },
   "warnings": [
     "SECOND OPINION DISAGREES: the model predicts Benign, but the input's measurements are statistically closer to the malignant training samples. Treat this result as unreliable."
@@ -557,6 +584,15 @@ Request: `{"features": {...}}`
     "evidence": "On out-of-fold training predictions of the primary model, this check flagged 68% of confident errors (and 86% of confident missed malignant cases) while flagging 8% of correct predictions.",
     "limitations": "This is a simple statistical second opinion (distance to each class's training distribution). It was proposed after inspecting a high-confidence test-set false negative and adopted because it met pre-registered criteria on out-of-fold training predictions; its test-set behaviour is therefore not independent evidence. It also flags about 1 in 10 correct predictions (8% on training data, 10% on the held-out test set), and when it agrees with the model the result can still be wrong."
   },
+  "reliability": {
+    "level": "caution",
+    "show_probability": true,
+    "reasons": [
+      "uncertain",
+      "models_disagree"
+    ],
+    "summary": "Needs caution: one or more warnings apply to this result (see warnings)."
+  },
   "warnings": [
     "MODELS DISAGREE: {'Malignant': ['logistic_regression'], 'Benign': ['random_forest', 'svm']}. Treat this sample as uncertain.",
     "At least one model's probability is inside its uncertainty band."
@@ -592,51 +628,51 @@ Request: `{"features": {...}, "model": "svm", "top_k": 5}` (`model`, `top_k` opt
       "feature": "symmetry_worst",
       "display_name": "Symmetry (worst)",
       "value": 0.4601,
-      "shap_value": 1.056694,
-      "abs_shap_value": 1.056694,
+      "shap_value": 1.185195,
+      "abs_shap_value": 1.185195,
       "direction": "toward_malignant"
     },
     {
       "feature": "concave_points_mean",
       "display_name": "Concave points (mean)",
       "value": 0.1471,
-      "shap_value": 0.911937,
-      "abs_shap_value": 0.911937,
+      "shap_value": 1.080459,
+      "abs_shap_value": 1.080459,
       "direction": "toward_malignant"
     },
     {
-      "feature": "perimeter_se",
-      "display_name": "Perimeter (standard error)",
-      "value": 8.589,
-      "shap_value": 0.834993,
-      "abs_shap_value": 0.834993,
+      "feature": "radius_se",
+      "display_name": "Radius (standard error)",
+      "value": 1.095,
+      "shap_value": 1.051865,
+      "abs_shap_value": 1.051865,
       "direction": "toward_malignant"
     }
   ],
-  "other_features_sum": 3.000196,
+  "other_features_sum": 2.031654,
   "all_contributions": [
     {
       "feature": "symmetry_worst",
       "display_name": "Symmetry (worst)",
       "value": 0.4601,
-      "shap_value": 1.056694,
-      "abs_shap_value": 1.056694,
+      "shap_value": 1.185195,
+      "abs_shap_value": 1.185195,
       "direction": "toward_malignant"
     },
     {
       "feature": "concave_points_mean",
       "display_name": "Concave points (mean)",
       "value": 0.1471,
-      "shap_value": 0.911937,
-      "abs_shap_value": 0.911937,
+      "shap_value": 1.080459,
+      "abs_shap_value": 1.080459,
       "direction": "toward_malignant"
     },
     {
-      "feature": "perimeter_se",
-      "display_name": "Perimeter (standard error)",
-      "value": 8.589,
-      "shap_value": 0.834993,
-      "abs_shap_value": 0.834993,
+      "feature": "radius_se",
+      "display_name": "Radius (standard error)",
+      "value": 1.095,
+      "shap_value": 1.051865,
+      "abs_shap_value": 1.051865,
       "direction": "toward_malignant"
     }
   ],
@@ -644,17 +680,17 @@ Request: `{"features": {...}, "model": "svm", "top_k": 5}` (`model`, `top_k` opt
     "labels": [
       "Symmetry (worst)",
       "Concave points (mean)",
-      "Perimeter (standard error)"
+      "Radius (standard error)"
     ],
     "features": [
       "symmetry_worst",
       "concave_points_mean",
-      "perimeter_se"
+      "radius_se"
     ],
     "values": [
-      1.056694,
-      0.911937,
-      0.834993
+      1.185195,
+      1.080459,
+      1.051865
     ],
     "colors": [
       "malignant",
@@ -1298,11 +1334,16 @@ Chart: horizontal bars from `chart.labels` / `chart.values`; colour by `chart.co
     ],
     "chosen": "C_posthoc_generative_disagreement"
   },
+  "test_set_usage": [
+    "The 114-sample test set was not used to train, tune, calibrate or select the models, nor to choose the uncertainty band. Its first use was the final evaluation of all three models.",
+    "After that evaluation the test set was inspected to analyse errors. A malignant test sample missed by all three models led to proposing the second-opinion class check. The check was adopted using pre-registered criteria on out-of-fold training predictions only, but because it was designed after seeing test errors - and its evaluation script was re-run, including a combined candidate added after test results had been printed - its test-set results are NOT independent evidence.",
+    "Test-set results were also reported (not used for any decision) in the SVM vs Logistic Regression comparison. Each further look at a test set makes it less independent, so the reported test metrics should be read as optimistic."
+  ],
   "disclaimer": "CancerSense AI is an educational research prototype trained on the public UCI WDBC dataset. It is not a medical device, is not clinically validated and cannot diagnose cancer. Medical decisions require qualified healthcare professionals and clinically validated tests."
 }
 ```
 
-_Shortened for readability (the real response is longer): `$.test.logistic_regression.roc_curve.fpr` shortened to 3 of 8 items; `$.test.logistic_regression.roc_curve.tpr` shortened to 3 of 8 items; `$.test.logistic_regression.roc_curve.thresholds` shortened to 3 of 8 items; `$.test.random_forest.roc_curve.fpr` shortened to 3 of 24 items; `$.test.random_forest.roc_curve.tpr` shortened to 3 of 24 items; `$.test.random_forest.roc_curve.thresholds` shortened to 3 of 24 items; `$.test.svm.roc_curve.fpr` shortened to 3 of 8 items; `$.test.svm.roc_curve.tpr` shortened to 3 of 8 items; `$.test.svm.roc_curve.thresholds` shortened to 3 of 8 items._
+_Shortened for readability (the real response is longer): `$.test.logistic_regression.roc_curve.fpr` shortened to 3 of 8 items; `$.test.logistic_regression.roc_curve.tpr` shortened to 3 of 8 items; `$.test.logistic_regression.roc_curve.thresholds` shortened to 3 of 8 items; `$.test.random_forest.roc_curve.fpr` shortened to 3 of 24 items; `$.test.random_forest.roc_curve.tpr` shortened to 3 of 24 items; `$.test.random_forest.roc_curve.thresholds` shortened to 3 of 24 items; `$.test.svm.roc_curve.fpr` shortened to 3 of 8 items; `$.test.svm.roc_curve.tpr` shortened to 3 of 8 items; `$.test.svm.roc_curve.thresholds` shortened to 3 of 8 items; `$.test_set_usage` shortened to 3 of 4 items._
 
 Plot ROC from `test.<model>.roc_curve.fpr/tpr`; show `test.<model>.confusion_matrix.matrix` (`[[TN, FP], [FN, TP]]`, labels Benign/Malignant). Always show `notes`. Never hard-code metrics.
 
@@ -1319,20 +1360,20 @@ Plot ROC from `test.<model>.roc_curve.fpr/tpr`; show `test.<model>.confusion_mat
     {
       "feature": "texture_worst",
       "display_name": "Texture (worst)",
-      "mean_abs_shap": 0.443921,
-      "mean_shap": -0.016854
-    },
-    {
-      "feature": "concave_points_mean",
-      "display_name": "Concave points (mean)",
-      "mean_abs_shap": 0.35846,
-      "mean_shap": -0.00288
+      "mean_abs_shap": 0.522873,
+      "mean_shap": 0.004492
     },
     {
       "feature": "symmetry_worst",
       "display_name": "Symmetry (worst)",
-      "mean_abs_shap": 0.30068,
-      "mean_shap": 0.003245
+      "mean_abs_shap": 0.392787,
+      "mean_shap": 0.020555
+    },
+    {
+      "feature": "concave_points_mean",
+      "display_name": "Concave points (mean)",
+      "mean_abs_shap": 0.372947,
+      "mean_shap": -0.027767
     }
   ],
   "model": "svm",
@@ -1434,7 +1475,7 @@ Render `answer` as Markdown, list `sources` as links, offer `suggested_questions
 
 Request: `{"features": {...}, "model": "svm", "sample_id": "DEMO-001"}` — `sample_id` optional, `^[A-Za-z0-9_-]{1,40}$`, must never be a name or record number (auto-generated if omitted).
 
-Real response: HTTP 200, `Content-Type: application/pdf`, `Content-Disposition: attachment; filename="cancersense_report_DEMO-001.pdf"`, `X-Sample-Id: DEMO-001`, 54,806 bytes (3 pages).
+Real response: HTTP 200, `Content-Type: application/pdf`, `Content-Disposition: attachment; filename="cancersense_report_DEMO-001.pdf"`, `X-Sample-Id: DEMO-001`, 54,972 bytes (3 pages).
 
 ```js
 async function downloadReport(features) {
@@ -1520,7 +1561,8 @@ The rare-value note is informational; design the UI so it is visible but less pr
 
 - Call the output a **research classification** ("Malignant-like pattern"), never a diagnosis. Show `disclaimer` on every results view.
 - Show `probability.malignant` as a *calibrated probability* with `probability.interpretation`. Never call it "confidence" or "accuracy". Show values > 0.999 as ">0.999" and < 0.001 as "<0.001" (never "100%").
-- Mark a result **Needs caution** if any of: `uncertainty.is_uncertain`, `out_of_distribution.is_out_of_distribution`, `class_consistency.agrees_with_prediction === false`, or (from `/compare-models`) `agreement.all_agree === false`.
+- Use `reliability.level` (take the more severe of `/predict` and `/compare-models`). `unreliable` (out-of-distribution input): headline "No reliable classification" and **withhold the probability** (`show_probability: false`). `caution`: any warning applies. `no_flags`: only when `warnings` is empty, and never as a confirmation.
+- Inputs that break the definitional rules in `GET /model-info` → `validation_rules` (e.g. a `*_worst` value below its `*_mean`) are rejected with 422 on both fields.
 - When `uncertainty.is_uncertain` is true, make "Uncertain — model abstains" the headline instead of the class.
 - `class_consistency.agrees_with_prediction === true` and model agreement are **not** confirmations; always show `agreement.note`.
 - Always render every string in `warnings[]`.
@@ -1541,10 +1583,10 @@ async function analyse(features) {
     post("/compare-models", { features }),
     post("/explain", { features, top_k: 10 }),
   ]);
-  const needsCaution = prediction.uncertainty.is_uncertain
-    || prediction.out_of_distribution.is_out_of_distribution
-    || prediction.class_consistency.agrees_with_prediction === false
-    || !comparison.agreement.all_agree;
-  return { prediction, comparison, explanation, needsCaution };
+  const rank = { no_flags: 0, caution: 1, unreliable: 2 };
+  const level = rank[comparison.reliability.level] > rank[prediction.reliability.level]
+    ? comparison.reliability.level : prediction.reliability.level;   // same rule as the PDF report
+  const showProbability = prediction.reliability.show_probability; // false for out-of-distribution input
+  return { prediction, comparison, explanation, level, showProbability };
 }
 ```

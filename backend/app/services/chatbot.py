@@ -58,10 +58,11 @@ def _dynamic_entries() -> list[dict]:
                      f"{t['recall']:.3f}, specificity {t['specificity']:.3f}, ROC-AUC {t['roc_auc']:.3f}, "
                      f"{t['false_negatives']} false negative(s) and {t['false_positives']} false positive(s)")
     n_test = metrics["test"][reg.primary]["n_samples"]
-    perf = ("Measured on the held-out test set of " + str(n_test) + " WDBC samples (never used for training or "
-            "tuning): " + "; ".join(lines) + ". These are research metrics on a small public dataset, not "
-            "clinical performance, and with so few test samples a single error changes accuracy by almost one "
-            "percentage point.")
+    perf = ("Measured on the held-out test set of " + str(n_test) + " WDBC samples (not used to train, tune or "
+            "select the models): " + "; ".join(lines) + ". These are research metrics on a small public dataset, "
+            "not clinical performance. With so few test samples a single error changes accuracy by almost one "
+            "percentage point, and because the test set was later inspected to analyse errors, these numbers "
+            "should be read as somewhat optimistic.")
     band = meta["models"][reg.primary]["uncertainty_band"]
     u = metrics["test"][reg.primary]["uncertainty"]
     unc = (f"For the primary model ({meta['models'][reg.primary]['display_name']}) a calibrated malignant "

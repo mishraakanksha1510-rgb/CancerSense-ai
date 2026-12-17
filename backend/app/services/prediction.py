@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 from sklearn.covariance import LedoitWolf
 
-from app.config import CLASS_NAMES, FEATURE_NAMES, MODEL_DISPLAY_NAMES, MODELS_DIR
+from app.config import BASE_FEATURES, CLASS_NAMES, FEATURE_NAMES, MODEL_DISPLAY_NAMES, MODELS_DIR
 from app.services.class_check import ClassGeometry
 
 DISCLAIMER = (
@@ -103,6 +103,20 @@ def get_registry() -> ModelRegistry:
 
 
 # ----------------------------------------------------------------------------- validation
+SIZE_FEATURES = [f"{b}_{s}" for b in ("radius", "perimeter", "area") for s in ("mean", "worst")]
+
+# Rules that follow from the WDBC feature definitions (wdbc.names). Both hold for all 569 dataset samples
+# (verified: 0 violations). They are definitional consistency checks, not clinical thresholds.
+VALIDATION_RULES = [
+    "All 30 features are required, numeric, finite and >= 0 (they are physical measurements).",
+    "For each of the 10 measurements, the 'worst' value must be >= the 'mean' value: WDBC defines 'worst' "
+    "as the mean of the three largest values, which can never be below the mean of all values.",
+    "Mean and worst radius, perimeter and area must be > 0: a traced cell nucleus has a positive size.",
+    "Values outside the training range are accepted but flagged out-of-distribution; the probability is then "
+    "withheld from the main display because the model's output is not reliable there.",
+]
+
+
 def validate_features(features) -> pd.DataFrame:
     """Validate exactly the 30 WDBC features; return a 1-row DataFrame in official order."""
     if not isinstance(features, dict):
@@ -126,7 +140,22 @@ def validate_features(features) -> pd.DataFrame:
             errors.append({"field": str(k), "type": "unexpected", "message": f"Unexpected feature '{k}'"})
     if errors:
         raise InputValidationError(errors)
-    return pd.DataFrame([[float(features[f]) for f in FEATURE_NAMES]], columns=FEATURE_NAMES)
+
+    vals = {f: float(features[f]) for f in FEATURE_NAMES}
+    for f in SIZE_FEATURES:
+        if vals[f] <= 0:
+            errors.append({"field": f, "type": "implausible_zero",
+                           "message": f"'{f}' must be greater than 0: a traced cell nucleus has a positive size."})
+    for b in BASE_FEATURES:
+        m, w = vals[f"{b}_mean"], vals[f"{b}_worst"]
+        if w < m - 1e-9 * max(1.0, abs(m)):
+            msg = (f"'{b}_worst' ({w:g}) is smaller than '{b}_mean' ({m:g}). In WDBC, 'worst' is the mean of the "
+                   "three largest values, so it can never be below the mean. Check for a typo or swapped fields.")
+            errors.append({"field": f"{b}_mean", "type": "inconsistent", "message": msg})
+            errors.append({"field": f"{b}_worst", "type": "inconsistent", "message": msg})
+    if errors:
+        raise InputValidationError(errors)
+    return pd.DataFrame([[vals[f] for f in FEATURE_NAMES]], columns=FEATURE_NAMES)
 
 
 def ood_check(X: pd.DataFrame, registry: ModelRegistry | None = None) -> dict:
@@ -230,6 +259,29 @@ def _test_error_note(reg: ModelRegistry, name: str) -> str:
             "is therefore NOT a guarantee of correctness.")
 
 
+def reliability_summary(uncertain: bool, ood: dict, cc: dict, warnings: list[str],
+                        models_disagree: bool | None = None) -> dict:
+    """One overall status shared by the API, the UI and the PDF so they never contradict each other."""
+    reasons = []
+    if ood["is_out_of_distribution"]:
+        reasons.append("out_of_distribution")
+    if uncertain:
+        reasons.append("uncertain")
+    if cc.get("available") and cc.get("agrees_with_prediction") is False:
+        reasons.append("second_opinion_disagrees")
+    if models_disagree:
+        reasons.append("models_disagree")
+    if ood["is_out_of_distribution"]:
+        return {"level": "unreliable", "show_probability": False, "reasons": reasons,
+                "summary": ("NOT RELIABLE: the input is outside the training data, so the model's output cannot be "
+                            "trusted. The probability is withheld from the main display.")}
+    if reasons or warnings:
+        return {"level": "caution", "show_probability": True, "reasons": reasons,
+                "summary": "Needs caution: one or more warnings apply to this result (see warnings)."}
+    return {"level": "no_flags", "show_probability": True, "reasons": [],
+            "summary": "No warnings were raised. This does not mean the result is correct."}
+
+
 def predict(features: dict, model_name: str | None = None) -> dict:
     reg = get_registry()
     X = validate_features(features)
@@ -285,6 +337,7 @@ def predict(features: dict, model_name: str | None = None) -> dict:
         },
         "out_of_distribution": ood,
         "class_consistency": cc,
+        "reliability": reliability_summary(r["is_uncertain"], ood, cc, warnings),
         "warnings": warnings,
         "disclaimer": DISCLAIMER,
     }
@@ -324,6 +377,8 @@ def compare_models(features: dict) -> dict:
         "primary_model": reg.primary,
         "out_of_distribution": ood,
         "class_consistency": cc,
+        "reliability": reliability_summary(
+            next(r["is_uncertain"] for r in results if r["model"] == reg.primary), ood, cc, warnings, not agree),
         "warnings": warnings,
         "disclaimer": DISCLAIMER,
     }

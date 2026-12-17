@@ -13,7 +13,10 @@ Pre-registered adoption criteria, evaluated on out-of-fold TRAINING predictions 
   1. flags >= 25% of confident errors,
   2. flags <= 10% of confident correct predictions,
   3. error rate among flagged >= 3x error rate among unflagged.
-Only after this decision is the held-out test set evaluated, once, for reporting.
+After this decision the held-out test set is evaluated for reporting only.
+Honest record: during development this script was run several times; candidate C and the combined B_or_C candidate
+were added after earlier runs had already printed test-set results. The selection decision itself uses training
+out-of-fold results only, but the test-set numbers printed here are not independent evidence.
 
   C. (POST-HOC - proposed only AFTER inspecting the test false negatives, so its test result is NOT independent
      evidence.) Generative disagreement: flag if the input is closer (Mahalanobis) to the opposite class's

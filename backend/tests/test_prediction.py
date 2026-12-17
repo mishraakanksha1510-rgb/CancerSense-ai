@@ -44,7 +44,9 @@ def test_uncertain_sample_gets_warning(data):
 
 
 def test_ood_detected(benign_sample):
-    f = {**benign_sample, "radius_mean": benign_sample["radius_mean"] * 3}
+    # Scale mean AND worst so the input stays internally consistent (worst >= mean) but leaves the training range.
+    f = {**benign_sample, "radius_mean": benign_sample["radius_mean"] * 3,
+         "radius_worst": benign_sample["radius_worst"] * 3}
     r = predict(f)
     assert r["out_of_distribution"]["is_out_of_distribution"]
     assert "radius_mean" in [o["feature"] for o in r["out_of_distribution"]["features_outside_training_range"]]

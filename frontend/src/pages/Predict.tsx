@@ -11,6 +11,7 @@ import { SHORT_MODEL, num } from "../lib/format";
 
 type Values = Record<string, string>;
 const EMPTY: Values = Object.fromEntries(FEATURE_NAMES.map((f) => [f, ""]));
+const SIZE_FEATURES = ["radius", "perimeter", "area"].flatMap((b) => [`${b}_mean`, `${b}_worst`]);
 
 function validate(raw: string): string | null {
   const s = raw.trim();
@@ -49,6 +50,18 @@ export default function Predict() {
     for (const f of FEATURE_NAMES) {
       const msg = validate(values[f]) ?? serverErrors[f];
       if (msg) e[f] = msg;
+    }
+    // Same definitional rules as the backend (see GET /model-info -> validation_rules).
+    for (const f of SIZE_FEATURES) {
+      if (!e[f] && Number(values[f]) <= 0) e[f] = "Must be greater than 0 — a traced cell nucleus has a positive size.";
+    }
+    for (const m of MEASUREMENTS) {
+      const mf = `${m.key}_mean`, wf = `${m.key}_worst`;
+      if (!e[mf] && !e[wf] && Number(values[wf]) < Number(values[mf])) {
+        const msg = `Worst (${values[wf]}) is below mean (${values[mf]}). WDBC “worst” is the mean of the 3 largest values, so it cannot be smaller than the mean — check for a typo.`;
+        e[mf] = msg;
+        e[wf] = msg;
+      }
     }
     return e;
   }, [values, serverErrors]);
@@ -172,6 +185,12 @@ export default function Predict() {
             The example is a real sample from the public UCI dataset, fetched from the backend's API schema. It is clearly
             labelled as such in your results and report — use your own measurements for any other purpose.
           </p>
+          {info.data?.validation_rules && (
+            <details className="mt-3 text-xs text-ink-muted">
+              <summary className="focus-ring cursor-pointer rounded text-ink">Input validation rules (enforced by the backend)</summary>
+              <ul className="mt-2 list-disc space-y-1 pl-5">{info.data.validation_rules.map((r) => <li key={r}>{r}</li>)}</ul>
+            </details>
+          )}
           {pasteOpen && (
             <div id="paste-panel" className="mt-4 space-y-2">
               <label htmlFor="paste" className="label">30 values in official order (mean ×10, SE ×10, worst ×10), separated by commas, spaces or tabs</label>

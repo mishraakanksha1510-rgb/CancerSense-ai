@@ -692,6 +692,9 @@
           "class_consistency": {
             "$ref": "#/components/schemas/ClassConsistency"
           },
+          "reliability": {
+            "$ref": "#/components/schemas/Reliability"
+          },
           "warnings": {
             "items": {
               "type": "string"
@@ -711,6 +714,7 @@
           "primary_model",
           "out_of_distribution",
           "class_consistency",
+          "reliability",
           "warnings",
           "disclaimer"
         ],
@@ -1474,6 +1478,9 @@
           "class_consistency": {
             "$ref": "#/components/schemas/ClassConsistency"
           },
+          "reliability": {
+            "$ref": "#/components/schemas/Reliability"
+          },
           "warnings": {
             "items": {
               "type": "string"
@@ -1498,6 +1505,7 @@
           "uncertainty",
           "out_of_distribution",
           "class_consistency",
+          "reliability",
           "warnings",
           "disclaimer"
         ],
@@ -1535,6 +1543,42 @@
           "interpretation"
         ],
         "title": "Probability"
+      },
+      "Reliability": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "unreliable",
+              "caution",
+              "no_flags"
+            ],
+            "title": "Level"
+          },
+          "show_probability": {
+            "type": "boolean",
+            "title": "Show Probability"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "level",
+          "show_probability",
+          "reasons",
+          "summary"
+        ],
+        "title": "Reliability"
       },
       "ReportRequest": {
         "properties": {

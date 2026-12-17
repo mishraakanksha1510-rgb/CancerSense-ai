@@ -4,7 +4,7 @@ from fastapi import APIRouter, Query
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import Response
 
-from app.config import API_VERSION, CLASS_NAMES, FEATURE_NAMES
+from app.config import API_VERSION, CLASS_NAMES, FEATURE_NAMES, TEST_SET_USAGE
 from app.schemas import (
     ChatRequest, ChatResponse, CompareRequest, CompareResponse, ErrorResponse, ExplainRequest,
     ExplainResponse, ModelName, PredictRequest, PredictResponse, ReportRequest,
@@ -12,7 +12,7 @@ from app.schemas import (
 from app.services import chatbot
 from app.services.explainability import explain, get_global_importance
 from app.services.prediction import (
-    DISCLAIMER, compare_models, feature_display_name, get_registry, predict,
+    DISCLAIMER, VALIDATION_RULES, compare_models, feature_display_name, get_registry, predict,
 )
 from app.services.report import build_report
 
@@ -46,6 +46,7 @@ def model_info():
         "features": [{"name": f, "display_name": feature_display_name(f), "order": i,
                       "train_range": {k: reg.feature_stats[f][k] for k in ("min", "max", "mean", "p01", "p99")}}
                      for i, f in enumerate(FEATURE_NAMES)],
+        "validation_rules": VALIDATION_RULES,
         "versions": m["versions"], "disclaimer": DISCLAIMER,
     }
 
@@ -55,7 +56,8 @@ def model_info():
 def model_performance():
     reg = get_registry()
     return {**reg.metrics, "model_comparison": reg.model_comparison,
-            "second_opinion_evaluation": reg.warning_evaluation, "disclaimer": DISCLAIMER}
+            "second_opinion_evaluation": reg.warning_evaluation, "test_set_usage": TEST_SET_USAGE,
+            "disclaimer": DISCLAIMER}
 
 
 @router.get("/feature-importance", tags=["Explainability"], responses=ERRORS,

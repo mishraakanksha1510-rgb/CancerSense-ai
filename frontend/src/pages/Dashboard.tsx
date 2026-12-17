@@ -112,7 +112,7 @@ export default function Dashboard() {
 
       {/* Metrics */}
       <div className="grid gap-6 xl:grid-cols-5">
-        <Card className="xl:col-span-3" title="Held-out test performance" subtitle="Live from GET /model-performance · 114 samples never used for training or tuning">
+        <Card className="xl:col-span-3" title="Held-out test performance" subtitle="Live from GET /model-performance · 114 samples not used to train, tune or select the models (see Model Comparison for how the test set was later used)">
           {(waiting || perf.loading) && <Loading />}
           {blocked && <Unavailable />}
           {perf.error && <ErrorState error={perf.error} onRetry={perf.reload} />}

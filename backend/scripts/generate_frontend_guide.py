@@ -198,7 +198,8 @@ def main() -> None:
     w("\n".join([
         "- Call the output a **research classification** (\"Malignant-like pattern\"), never a diagnosis. Show `disclaimer` on every results view.",
         "- Show `probability.malignant` as a *calibrated probability* with `probability.interpretation`. Never call it \"confidence\" or \"accuracy\". Show values > 0.999 as \">0.999\" and < 0.001 as \"<0.001\" (never \"100%\").",
-        "- Mark a result **Needs caution** if any of: `uncertainty.is_uncertain`, `out_of_distribution.is_out_of_distribution`, `class_consistency.agrees_with_prediction === false`, or (from `/compare-models`) `agreement.all_agree === false`.",
+        "- Use `reliability.level` (take the more severe of `/predict` and `/compare-models`). `unreliable` (out-of-distribution input): headline \"No reliable classification\" and **withhold the probability** (`show_probability: false`). `caution`: any warning applies. `no_flags`: only when `warnings` is empty, and never as a confirmation.",
+        "- Inputs that break the definitional rules in `GET /model-info` → `validation_rules` (e.g. a `*_worst` value below its `*_mean`) are rejected with 422 on both fields.",
         "- When `uncertainty.is_uncertain` is true, make \"Uncertain — model abstains\" the headline instead of the class.",
         "- `class_consistency.agrees_with_prediction === true` and model agreement are **not** confirmations; always show `agreement.note`.",
         "- Always render every string in `warnings[]`.",
@@ -213,9 +214,11 @@ def main() -> None:
       "async function analyse(features) {\n  const [prediction, comparison, explanation] = await Promise.all([\n"
       "    post(\"/predict\", { features }),\n    post(\"/compare-models\", { features }),\n"
       "    post(\"/explain\", { features, top_k: 10 }),\n  ]);\n"
-      "  const needsCaution = prediction.uncertainty.is_uncertain\n    || prediction.out_of_distribution.is_out_of_distribution\n"
-      "    || prediction.class_consistency.agrees_with_prediction === false\n    || !comparison.agreement.all_agree;\n"
-      "  return { prediction, comparison, explanation, needsCaution };\n}\n```\n")
+      "  const rank = { no_flags: 0, caution: 1, unreliable: 2 };\n"
+      "  const level = rank[comparison.reliability.level] > rank[prediction.reliability.level]\n"
+      "    ? comparison.reliability.level : prediction.reliability.level;   // same rule as the PDF report\n"
+      "  const showProbability = prediction.reliability.show_probability; // false for out-of-distribution input\n"
+      "  return { prediction, comparison, explanation, level, showProbability };\n}\n```\n")
 
     (BACKEND_DIR / "docs").mkdir(exist_ok=True)
     (BACKEND_DIR / "docs" / "openapi.json").write_text(json.dumps(app.openapi(), indent=2))

@@ -20,6 +20,7 @@ from app.services.explainability import explain  # noqa: E402
 from app.services.prediction import DISCLAIMER, compare_models, get_registry, predict  # noqa: E402
 
 RED, BLUE = "#c0392b", "#2471a3"
+SEVERITY = {"no_flags": 0, "caution": 1, "unreliable": 2}
 
 LIMITATIONS = [
     "Trained on the public UCI WDBC dataset: 569 historical samples from a single institution.",
@@ -90,6 +91,18 @@ def build_report(features: dict, model_name: str | None = None, sample_id: str |
     banner = ParagraphStyle("banner", parent=body, backColor=colors.HexColor("#fff4e5"), borderPadding=6,
                             borderColor=colors.HexColor("#f0a040"), borderWidth=0.8, spaceAfter=8)
 
+    # Same overall status as the web UI: the more severe of the /predict and /compare-models summaries.
+    rel = max((pred["reliability"], comp["reliability"]), key=lambda r: SEVERITY[r["level"]])
+    show_p = pred["reliability"]["show_probability"]
+    withheld = "Withheld - input is out of distribution (not reliable)"
+    if rel["level"] == "unreliable":
+        headline = "No reliable classification (input out of distribution)"
+    elif pred["uncertainty"]["is_uncertain"]:
+        headline = f"Uncertain - model abstains (leaning {pred['predicted_class']}-like)"
+    else:
+        headline = f"{pred['predicted_class']}-like pattern"
+    status_text = {"unreliable": "NOT RELIABLE", "caution": "NEEDS CAUTION", "no_flags": "No warnings raised"}
+
     el = [
         _p("CancerSense AI - Research Analysis Report", h1),
         _p("EDUCATIONAL RESEARCH PROTOTYPE - NOT A DIAGNOSIS. " + DISCLAIMER, banner),
@@ -97,9 +110,10 @@ def build_report(features: dict, model_name: str | None = None, sample_id: str |
                 ["Model", f"{pred['model_display_name']}{' (primary)' if pred['is_primary_model'] else ''}"],
                 ["Dataset", "UCI Wisconsin Diagnostic Breast Cancer (WDBC)"]], [5 * cm, 11.5 * cm], header=False),
         _p("1. Research classification", h2),
-        _table([["Predicted research classification", f"{pred['predicted_class']}-like pattern"],
-                ["Calibrated probability (malignant)", _prob(pred['probability']['malignant'])],
-                ["Calibrated probability (benign)", _prob(pred['probability']['benign'])],
+        _p(f"Overall reliability: {status_text[rel['level']]}. {rel['summary']}", warn if rel["level"] != "no_flags" else body),
+        _table([["Research classification", headline],
+                ["Calibrated probability (malignant)", _prob(pred['probability']['malignant']) if show_p else withheld],
+                ["Calibrated probability (benign)", _prob(pred['probability']['benign']) if show_p else withheld],
                 ["Decision threshold", f"{pred['decision_threshold']:.2f}"],
                 ["Uncertainty status", "UNCERTAIN - model abstains" if pred["uncertainty"]["is_uncertain"]
                  else "Outside uncertainty band (not a guarantee of correctness)"],
@@ -124,7 +138,8 @@ def build_report(features: dict, model_name: str | None = None, sample_id: str |
     el.append(_p("2. Multi-model comparison", h2))
     rows = [["Model", "Class", "P(malignant)", "Uncertain"]]
     rows += [[m["model_display_name"] + (" *" if m["is_primary_model"] else ""), m["predicted_class"],
-              _prob(m["probability_malignant"]), "yes" if m["is_uncertain"] else "no"] for m in comp["models"]]
+              _prob(m["probability_malignant"]) if show_p else "withheld", "yes" if m["is_uncertain"] else "no"]
+             for m in comp["models"]]
     el += [_table(rows, [7.5 * cm, 3 * cm, 3 * cm, 3 * cm]), Spacer(1, 3),
            _p(f"Agreement: {comp['agreement']['status'].replace('_', ' ')}. {comp['agreement']['note']} "
               "(* = primary model)", small)]

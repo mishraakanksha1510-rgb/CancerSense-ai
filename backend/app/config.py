@@ -47,6 +47,23 @@ MODEL_DISPLAY_NAMES = {
     "svm": "Support Vector Machine (RBF kernel)",
 }
 
+# Honest record of how the held-out test set has been used (served by GET /model-performance and shown in the UI).
+TEST_SET_USAGE = [
+    "The 114-sample test set was not used to train, tune, calibrate or select the models, nor to choose the "
+    "uncertainty band. Its first use was the final evaluation of all three models.",
+    "After that evaluation the test set was inspected to analyse errors. A malignant test sample missed by all three "
+    "models led to proposing the second-opinion class check. The check was adopted using pre-registered criteria on "
+    "out-of-fold training predictions only, but because it was designed after seeing test errors - and its "
+    "evaluation script was re-run, including a combined candidate added after test results had been printed - its "
+    "test-set results are NOT independent evidence.",
+    "Test-set results were also reported (not used for any decision) in the SVM vs Logistic Regression comparison. "
+    "Each further look at a test set makes it less independent, so the reported test metrics should be read as "
+    "optimistic.",
+    "Policy for further development: decisions use repeated cross-validation on the 455 training samples only "
+    "(see backend/analysis). The test set is not used to select or tune anything further; an unbiased estimate for "
+    "any further change requires new, external data.",
+]
+
 # Uncertainty band: the smallest band around p = 0.5 such that predictions
 # OUTSIDE it had at most this error rate on out-of-fold training predictions.
 MAX_ERROR_OUTSIDE_BAND = 0.02

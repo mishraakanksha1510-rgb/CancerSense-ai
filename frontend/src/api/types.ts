@@ -38,6 +38,7 @@ export interface ModelInfo {
     uncertainty_band: Band & { half_width: number; validation_error_outside_band: number; validation_coverage: number; max_error_target: number; source: string };
   }>;
   features: { name: string; display_name: string; order: number; train_range: { min: number; max: number; mean: number; p01: number; p99: number } }[];
+  validation_rules?: string[];
   versions: Record<string, string>;
   disclaimer: string;
 }
@@ -84,6 +85,7 @@ export interface ModelPerformance {
     results: Record<string, { oof_train: WarningStudyStats; test: WarningStudyStats }>;
     chosen: string | null;
   } | null;
+  test_set_usage?: string[];
   disclaimer: string;
 }
 
@@ -122,6 +124,16 @@ export interface ClassConsistency {
   limitations: string;
 }
 
+export type ReliabilityLevel = "unreliable" | "caution" | "no_flags";
+
+/** Overall status computed by the backend; shared by the UI and the PDF report. */
+export interface Reliability {
+  level: ReliabilityLevel;
+  show_probability: boolean;
+  reasons: string[];
+  summary: string;
+}
+
 export interface PredictResponse {
   model: ModelName;
   model_display_name: string;
@@ -141,6 +153,7 @@ export interface PredictResponse {
   };
   out_of_distribution: OODResult;
   class_consistency: ClassConsistency;
+  reliability: Reliability;
   warnings: string[];
   disclaimer: string;
 }
@@ -169,6 +182,7 @@ export interface CompareResponse {
   primary_model: ModelName;
   out_of_distribution: OODResult;
   class_consistency: ClassConsistency;
+  reliability: Reliability;
   warnings: string[];
   disclaimer: string;
 }

@@ -131,7 +131,23 @@ Each model is better on about half the folds.
 
 **Test set:** "LR missed one fewer malignant case" is one sample each way. LR is right on one sample the SVM misses, and vice versa. The exact McNemar p-value is 1.00.
 
-**Conclusion:** SVM and Logistic Regression are statistically indistinguishable, and Random Forest is slightly worse. The SVM remains the primary model because the pre-specified, training-only rule picked it, and no training evidence justifies overriding that rule. Switching to Logistic Regression would be equally defensible on simplicity grounds, since its SHAP values are exact (LinearExplainer) rather than approximated (KernelExplainer). That choice should be framed as interpretability, not performance.
+**Conclusion:** SVM and Logistic Regression are statistically indistinguishable, and Random Forest is slightly worse.
+
+**Re-evaluation of Logistic Regression as the primary model** (audit; training data and explanation behaviour only, with no test-set use):
+
+| Criterion | Logistic Regression | SVM |
+|---|---|---|
+| Training CV (recall, specificity, ROC-AUC, Brier, ECE) | tie | tie |
+| SHAP explainer | LinearExplainer, exact (error < 1e-15) | KernelExplainer, sampling estimate: ~0.2% from a 20,000-sample reference after the fix in section 4.4, identical top-5 features |
+| Explanation latency | ~4 ms | ~260 ms |
+| Interpretability | one global coefficient per feature | non-linear RBF boundary |
+
+**Decision: SVM stays the primary model.**
+- The pre-specified training-only rule chose it, and nothing measured since shows a meaningful performance difference.
+- The SHAP-accuracy argument for Logistic Regression weakened once the SVM explanation was fixed.
+- Switching now would be a presentation-driven change. It would also require re-running the second-opinion study for Logistic Regression and changing the reported headline model after the test set had already been seen.
+
+If the team prefers Logistic Regression for its exact, faster explanations, that is a legitimate **interpretability** choice. It should be stated as such, decided on training data only, and followed by re-running `python train.py` with the rule changed. It is not a performance improvement.
 
 ### 4.2 The high-confidence false negative
 
@@ -139,7 +155,9 @@ One malignant test sample (dataset row 73) is predicted Benign by all three mode
 
 - **Not unusual:** it is inside the training range on every feature, with a distance of 3.09 against an out-of-range threshold of 12.75. Its probability is far outside the uncertainty band.
 - **Neighbours:** its 10 nearest training samples are all benign.
-- **In the overlap between the classes:** its texture features are very low, at the 3.5th percentile of malignant training samples, and SHAP shows texture driving every model toward Benign. Its size and shape features sit at the 90th–95th percentile of *benign* samples.
+- **In the overlap between the classes:** its texture features are very low, at the 3.5th percentile of malignant training samples. Its size and shape features sit at the 90th–95th percentile of *benign* samples. SHAP (rechecked after the fix in section 4.4) shows:
+  - **SVM and Logistic Regression:** `texture_worst` is the strongest push toward Benign.
+  - **Random Forest:** relies mainly on size features (`perimeter_worst`, `area_worst`); `texture_worst` ranks fourth.
 - **Calibration:** working as intended. The models genuinely rank this sample among the benign ones, so the error is in the ranking, not in the calibration.
 
 **Warning study** (`analysis/warning_evaluation.py`):
@@ -169,6 +187,48 @@ The sample stays in the test set, and the reported metrics are unchanged.
 | Second opinion disagrees | 14 |
 | Out-of-distribution | 4 |
 | Uncertain (inside the band) | 2 |
+
+### 4.3 How the test set has been used (evaluation integrity)
+
+The same record is served by `GET /model-performance` (`test_set_usage`) and shown on the Model Comparison page.
+
+1. **Not used for model development:** the 114 test samples were not used to train, tune, calibrate or select the models, nor to choose the uncertainty band. Their first use was the final evaluation.
+2. **The test set was later inspected to analyse errors.** That led to proposing the second-opinion check (section 4.2). The check was adopted on training-only criteria, but its evaluation script was re-run during development, and a combined candidate was added after test results had already been printed. So **its test-set results are not independent evidence.**
+3. **Reported, not used for decisions:** test results also appear in the SVM vs. LR comparison.
+4. **Policy for further development:** every decision uses repeated cross-validation on the 455 training samples (`analysis/`). The test set is not used to select or tune anything further. An unbiased estimate for any future change needs new, external data. Read the current test metrics as somewhat optimistic.
+
+### 4.4 SHAP fix: all 30 features are now explained
+
+**The bug:** SHAP 0.51's KernelExplainer defaults to `l1_reg="num_features(10)"`. It kept 10 features and set the other **20 contributions to exactly 0** for every SVM explanation. The sum still matched the model output, so the additivity checks passed, but the 10 kept features absorbed the credit for all 30. Global SVM importance had 6 features at exactly 0.
+
+**The fix:** `l1_reg=0` and `nsamples=2048` in `app/services/explainability.py`. `analysis/shap_audit.py` measured this on training samples only:
+- no zeros
+- ~0.2% mean deviation from a 20,000-sample reference
+- seed-to-seed SD ~0.16%
+- identical top-5 features
+- additivity error < 1e-14
+- ~0.26 s per explanation
+
+**Unaffected:** Logistic Regression (exact LinearExplainer) and Random Forest (exact TreeExplainer) never had zeros.
+
+**Updated:** `models/global_importance.json` was regenerated; the SVM ranking changed. The PDF uses the same `explain()` output, and a test checks that its SHAP table matches. **SVM SHAP values reported before this fix were distorted.**
+
+### 4.5 Input validation and reliability status
+
+`GET /model-info` publishes these rules as `validation_rules`. Both consistency rules come from the WDBC feature definitions, and both hold for all 569 dataset samples (0 violations):
+- **Basic checks:** all 30 features are numeric, finite and ≥ 0.
+- **Worst ≥ mean**, for each of the 10 measurements. WDBC "worst" is the mean of the three largest values, so it can never be below the mean. For example, `radius_mean = 999999` with `radius_worst = 25.4` is rejected with a 422 error on both fields.
+- **Positive size:** mean and worst radius, perimeter and area must be > 0. Zero concavity stays valid, because it occurs in real data.
+
+**No clinical thresholds are invented.** Values that pass these rules but fall outside the training range are accepted, and handled by the reliability status:
+
+| `reliability.level` | When | Display |
+|---|---|---|
+| `unreliable` | Out-of-distribution input | Headline "No reliable classification"; probability **withheld** in the UI and PDF (still in the API) |
+| `caution` | Any warning: uncertain, models disagree, second opinion disagrees, rare value | "Needs caution" |
+| `no_flags` | No warnings at all | "No warnings raised" (not a guarantee) |
+
+`/predict` and `/compare-models` both return `reliability`. The UI and the PDF show the more severe of the two, so they always agree.
 
 ## 5. Running the API
 
@@ -206,7 +266,7 @@ python train.py   # once, if models/ is empty
 pytest
 ```
 
-The suite has 100 tests covering:
+The suite has 140 tests covering:
 - dataset loading and the split
 - leakage (the saved scaler matches training-set statistics only)
 - metrics that recompute exactly from the saved models
@@ -296,6 +356,8 @@ Request: `{ "features": {...30...}, "model": "svm" }` (`model` is optional).
                            "features_outside_training_range": [{ "feature", "value", "train_min", "train_max", "z_score" }],
                            "rare_features": [...], "mahalanobis_distance": 3.5, "mahalanobis_threshold": 12.75,
                            "unusual_feature_combination": false, "message": "...", "limitations": "..." },
+  "reliability": { "level": "caution" /* unreliable | caution | no_flags */, "show_probability": true,
+                   "reasons": ["..."], "summary": "..." },
   "class_consistency": { "available": true, "agrees_with_prediction": true, "closer_class": "Malignant",
                          "distance_to_benign": 9.1, "distance_to_malignant": 4.2,
                          "message": "...", "evidence": "...", "limitations": "..." },
@@ -373,7 +435,12 @@ async function downloadReport(features) {
 - **Uncertain results:** if `uncertainty.is_uncertain` is true, make the uncertain state the main message, and treat the model as abstaining.
 - **Warnings:** always render `warnings[]`. If `out_of_distribution.is_out_of_distribution`, highlight `features_outside_training_range`.
 - **Second-opinion check:** if `class_consistency.agrees_with_prediction` is `false`, show it as prominently as an uncertain result. When it is `true`, do **not** present it as confirmation.
-- **Overall reliability:** treat a result as "needs caution" when any of these is true: the result is uncertain, the input is out of range, the models disagree, or the second opinion disagrees.
+- **Overall reliability:** use the backend's `reliability` field, taking the more severe of `/predict` and `/compare-models`.
+  - `unreliable`: headline "No reliable classification", probability withheld.
+  - `caution`: whenever any warning exists.
+  - `no_flags`: only when there are no warnings at all.
+
+  Never show "no warnings" next to a displayed warning.
 - **Model comparison:** when the models disagree, show `agreement.note` and a warning. When they agree, still show `agreement.note`.
 - **SHAP chart:** red (`malignant`) bars push toward Malignant and blue (`benign`) bars push toward Benign. Show `interpretation_notes`, including that SHAP is not causation.
 - **Metrics:** use `/model-performance`, never hard-coded numbers, and show `notes[]` alongside them.
@@ -392,6 +459,10 @@ async function downloadReport(features) {
   - **Not independent evidence:** it was designed after seeing a test error, so its test performance doesn't count as proof.
   - **"Agrees" is not confirmation.**
 - **Model choice:** SVM vs. Logistic Regression is a tie (section 4.1). The reported differences between them are noise.
+- **Test set:** it was inspected after the final evaluation (section 4.3), so test metrics are somewhat optimistic, and the second-opinion check's test results are not independent.
+- **SVM SHAP values:** these are sampling estimates (about 0.2% error). Explanations of out-of-distribution inputs describe an unreliable model output.
+- **Input validation:** it catches definitional inconsistencies (worst < mean, zero size), not every data-entry error. A wrong value that stays consistent and in range will pass.
+- **Assistant:** without an `ANTHROPIC_API_KEY` it is a knowledge-base **Help Assistant**, not an AI language model. The UI labels it accordingly.
 - **Model agreement:** the three models were trained on the same data, so their agreement is not independent evidence.
 - **Out-of-range check:** it compares inputs only with the training data. It cannot detect every unfamiliar, erroneous or unsafe input.
 - **SHAP:** it explains how the model behaves, not biology. Correlated features split credit, and the SVM's SHAP values are approximations.

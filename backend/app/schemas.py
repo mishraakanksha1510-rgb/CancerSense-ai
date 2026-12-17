@@ -119,6 +119,13 @@ class ClassConsistency(_Out):
     limitations: str
 
 
+class Reliability(_Out):
+    level: Literal["unreliable", "caution", "no_flags"]
+    show_probability: bool
+    reasons: list[str]
+    summary: str
+
+
 class PredictResponse(_Out):
     model: str
     model_display_name: str
@@ -130,6 +137,7 @@ class PredictResponse(_Out):
     uncertainty: Uncertainty
     out_of_distribution: OODResult
     class_consistency: ClassConsistency
+    reliability: Reliability
     warnings: list[str]
     disclaimer: str
 
@@ -160,6 +168,7 @@ class CompareResponse(_Out):
     primary_model: str
     out_of_distribution: OODResult
     class_consistency: ClassConsistency
+    reliability: Reliability
     warnings: list[str]
     disclaimer: str
 

@@ -21,15 +21,23 @@ function SampleExplanation({ a, model, topK }: { a: Analysis; model: ModelName; 
   if (exp.error) return <Card title="Explanation for your sample"><ErrorState error={exp.error} onRetry={exp.reload} /></Card>;
   const e = exp.data!;
   const shown = e.top_contributions.reduce((s, c) => s + c.shap_value, 0);
+  const unreliable = a.prediction.reliability?.show_probability === false;
   return (
     <>
+      {unreliable && (
+        <Notice tone="danger" title="Input is out of distribution">
+          These SHAP values faithfully describe what the model computed for this input, but the input lies outside the
+          training data, so the model output they explain is not reliable. Do not read them as evidence about this sample.
+        </Notice>
+      )}
       <Card
         title="Explanation for your sample"
         subtitle={<>Input: {a.source} · {e.model_display_name} · {e.explainer}</>}
         actions={<Badge tone={e.additivity_check.exact ? "ok" : "accent"}>{e.additivity_check.exact ? "Exact explainer" : "Sampling approximation"}</Badge>}
       >
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat label="Research classification" value={`${e.prediction.predicted_class}-like`} hint={`P(malignant) ${prob(e.prediction.probability_malignant)}`} />
+          <Stat label="Research classification" value={unreliable ? "Not reliable" : `${e.prediction.predicted_class}-like`}
+            hint={unreliable ? "Input out of distribution — probability withheld" : `P(malignant) ${prob(e.prediction.probability_malignant)}`} />
           <Stat label="Base value" value={num(e.base_value, 4)} hint="Average model output over background data" />
           <Stat label="Model output" value={num(e.model_output, 4)} hint={e.output_space} />
           <Stat label="Additivity error" value={e.additivity_check.abs_error.toExponential(1)} hint="base + Σ SHAP − output" />
