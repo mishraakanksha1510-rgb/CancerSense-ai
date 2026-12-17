@@ -56,6 +56,12 @@ The frontend is in the `frontend/` subfolder of the repository, so the Vercel pr
 
 `vercel.json` sends every client-side route (`/predict`, `/results`, …) to `index.html`, so direct links and page refreshes work.
 
+**Two config files, one for each possible Root Directory setting** (Vercel reads `vercel.json` only from the configured Root Directory):
+- `frontend/vercel.json`: used when Root Directory = `frontend` (recommended).
+- `/vercel.json` (repository root): used only if Root Directory is left at the repository root. It builds `frontend/` (`npm ci --prefix frontend`, output `frontend/dist`) and applies the same SPA rewrite.
+
+**Automatic deploys need Vercel's Git integration.** When the project is connected to this GitHub repository, every push to `main` appears in GitHub as a deployment with a status from Vercel. If GitHub shows no Vercel deployments or statuses on your commits, pushes are not reaching Vercel. In that case go to Vercel → Project → Settings → Git, connect `mishraakanksha1510-rgb/CancerSense-ai` with production branch `main`, then deploy `main` once. "Redeploy" on an old deployment rebuilds that same old commit.
+
 The FastAPI backend is **not** deployed by this project. Deploy it separately and add the Vercel domain to the backend's `CORS_ORIGINS`. Until then, the deployed site loads but shows "Backend offline".
 
 ## Pages
