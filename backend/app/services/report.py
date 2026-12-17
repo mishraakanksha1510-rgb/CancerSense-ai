@@ -16,6 +16,7 @@ from reportlab.platypus import (  # noqa: E402
     Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle,
 )
 
+from app.config import BASE_FEATURES, TEST_SET_USAGE  # noqa: E402
 from app.services.explainability import explain  # noqa: E402
 from app.services.prediction import DISCLAIMER, compare_models, get_registry, predict  # noqa: E402
 
@@ -108,6 +109,7 @@ def build_report(features: dict, model_name: str | None = None, sample_id: str |
         _p("EDUCATIONAL RESEARCH PROTOTYPE - NOT A DIAGNOSIS. " + DISCLAIMER, banner),
         _table([["Sample analysis ID", sample_id], ["Generated", now],
                 ["Model", f"{pred['model_display_name']}{' (primary)' if pred['is_primary_model'] else ''}"],
+                ["Model version", f"{reg.model_version} (trained {reg.metadata['trained_at']})"],
                 ["Dataset", "UCI Wisconsin Diagnostic Breast Cancer (WDBC)"]], [5 * cm, 11.5 * cm], header=False),
         _p("1. Research classification", h2),
         _p(f"Overall reliability: {status_text[rel['level']]}. {rel['summary']}", warn if rel["level"] != "no_flags" else body),
@@ -155,6 +157,12 @@ def build_report(features: dict, model_name: str | None = None, sample_id: str |
     el.append(_table(rows, [7 * cm, 3 * cm, 3 * cm, 3.5 * cm]))
     el += [_p("• " + n, small) for n in exp["interpretation_notes"]]
 
+    el.append(_p("Input summary (the 30 submitted values)", h2))
+    rows = [["Measurement", "Mean", "Standard error", "Worst"]]
+    for b in BASE_FEATURES:
+        rows.append([b.replace("_", " ").capitalize()] + [f"{features[f'{b}_{s}']:.6g}" for s in ("mean", "se", "worst")])
+    el.append(_table(rows, [5.5 * cm, 3.6 * cm, 3.6 * cm, 3.6 * cm]))
+
     el.append(_p("4. Model information (held-out test set, 114 samples)", h2))
     t = reg.metrics["test"][pred["model"]]
     el.append(_table([["Accuracy", "Precision", "Recall", "Specificity", "F1", "ROC-AUC", "FN", "FP"],
@@ -174,6 +182,8 @@ def build_report(features: dict, model_name: str | None = None, sample_id: str |
 
     el.append(_p("5. Research limitations", h2))
     el += [_p("• " + s, body) for s in LIMITATIONS]
+    el.append(_p("How the held-out test set has been used", h2))
+    el += [_p("• " + s, small) for s in TEST_SET_USAGE]
     el.append(_p("6. Disclaimer", h2))
     el.append(_p(DISCLAIMER + " This report contains no personal information; the analysis ID is a random "
                  "or user-supplied non-identifying label.", body))

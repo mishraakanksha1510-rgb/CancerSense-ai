@@ -11,13 +11,58 @@ export interface Health {
   chatbot: { provider: string; enabled: boolean; model: string | null; fallback: string };
   primary_model?: ModelName;
   models_loaded?: ModelName[];
+  model_version?: string;
   error?: string;
+}
+
+export interface ImageResearchStatus {
+  model_available: false;
+  reason: string;
+  requirements_before_a_model: string[];
+  candidate_public_datasets_to_evaluate: { name: string; note: string }[];
+  accepted_formats: string[];
+  max_upload_mb: number;
+  stores_images: false;
+}
+
+export interface ImagePreprocessResult {
+  status: string;
+  model_available: false;
+  prediction: null;
+  message: string;
+  original: { format: string; width: number; height: number; mode: string; size_bytes: number };
+  preprocessing: { steps: string[]; output_shape: number[]; intensity: { mean: number; std: number; min: number; max: number } };
+  preview_png_base64: string;
+  metadata_removed: boolean;
+  stored: false;
+  disclaimer: string;
+}
+
+export interface EducationContent {
+  language: "en" | "hi";
+  translation_status: "reviewed" | "draft_pending_native_review";
+  title: string;
+  intro: string;
+  advice_title: string;
+  advice: string;
+  same_advice_note: string;
+  urgent_title: string;
+  urgent: string;
+  screening_title: string;
+  screening: string;
+  disclaimer: string;
+  review_note: string | null;
+  changes: { id: string; title: string; text: string }[];
+  sources: { id: string; title: string; url: string }[];
+  provides_diagnosis: false;
+  provides_risk_score: false;
 }
 
 export interface Band { lower: number; upper: number }
 
 export interface ModelInfo {
   project: string;
+  model_version?: string;
   dataset: {
     name: string; file: string; sha256: string; n_train: number; n_test: number; test_size: number;
     train_class_counts: { benign: number; malignant: number };

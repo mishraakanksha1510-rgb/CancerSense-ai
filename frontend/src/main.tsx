@@ -4,16 +4,19 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { AnalysisProvider } from "./context/AnalysisContext";
 import { BackendProvider } from "./context/BackendContext";
+import { I18nProvider } from "./i18n";
 import "./index.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
-      <BackendProvider>
-        <AnalysisProvider>
-          <App />
-        </AnalysisProvider>
-      </BackendProvider>
+      <I18nProvider>
+        <BackendProvider>
+          <AnalysisProvider>
+            <App />
+          </AnalysisProvider>
+        </BackendProvider>
+      </I18nProvider>
     </BrowserRouter>
   </StrictMode>,
 );

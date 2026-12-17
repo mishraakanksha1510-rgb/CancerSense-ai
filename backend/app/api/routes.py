@@ -1,15 +1,16 @@
 """HTTP endpoints. All heavy objects are loaded once and cached; nothing is retrained per request."""
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, File, Query, UploadFile
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import Response
+from fastapi.responses import JSONResponse, Response
 
 from app.config import API_VERSION, CLASS_NAMES, FEATURE_NAMES, TEST_SET_USAGE
 from app.schemas import (
     ChatRequest, ChatResponse, CompareRequest, CompareResponse, ErrorResponse, ExplainRequest,
     ExplainResponse, ModelName, PredictRequest, PredictResponse, ReportRequest,
 )
-from app.services import chatbot
+from app.services import chatbot, image_research
+from app.services.education import breast_changes
 from app.services.explainability import explain, get_global_importance
 from app.services.prediction import (
     DISCLAIMER, VALIDATION_RULES, compare_models, feature_display_name, get_registry, predict,
@@ -26,7 +27,8 @@ ERRORS = {422: {"model": ErrorResponse, "description": "Invalid input"},
 def health():
     try:
         reg = get_registry()
-        ready, detail = True, {"primary_model": reg.primary, "models_loaded": list(reg.models)}
+        ready, detail = True, {"primary_model": reg.primary, "models_loaded": list(reg.models),
+                               "model_version": reg.model_version}
     except Exception as e:  # report, don't crash
         ready, detail = False, {"error": str(e)}
     return {"status": "ok" if ready else "degraded", "models_ready": ready, "api_version": API_VERSION,
@@ -38,7 +40,8 @@ def model_info():
     reg = get_registry()
     m = reg.metadata
     return {
-        "project": m["project"], "dataset": m["dataset"], "positive_class": m["positive_class"],
+        "project": m["project"], "model_version": reg.model_version,
+        "dataset": m["dataset"], "positive_class": m["positive_class"],
         "class_labels": CLASS_NAMES, "primary_model": m["primary_model"],
         "selection_rationale": m["selection_rationale"], "trained_at": m["trained_at"],
         "random_state": m["random_state"], "cv_folds": m["cv_folds"],
@@ -88,6 +91,32 @@ def explain_endpoint(req: ExplainRequest):
              summary="CancerSense Assistant (educational; cannot alter predictions)")
 async def chat_endpoint(req: ChatRequest):
     return await run_in_threadpool(chatbot.chat, req.message, [t.model_dump() for t in req.history])
+
+
+@router.get("/image-research/status", tags=["Image research (experimental)"],
+            summary="Status of the experimental image module (no model is available)")
+def image_research_status():
+    return image_research.STATUS
+
+
+@router.post("/image-research/preprocess", tags=["Image research (experimental)"],
+             summary="Validate and preprocess an image in memory (no prediction, nothing stored)",
+             responses={422: ERRORS[422], 413: {"model": ErrorResponse, "description": "File too large"}})
+async def image_research_preprocess(file: UploadFile = File(...)):
+    data = await file.read(image_research.MAX_BYTES + 1)     # bounded read
+    await file.close()
+    try:
+        return await run_in_threadpool(image_research.analyse_upload, data, file.filename)
+    except image_research.ImageValidationError as e:
+        status = 413 if e.code == "too_large" else 422
+        return JSONResponse(status_code=status, content={"error": "image_validation_error", "message": str(e),
+                                                         "details": [{"field": "file", "type": e.code, "message": str(e)}]})
+
+
+@router.get("/education/breast-changes", tags=["Education"],
+            summary="Educational information on breast changes (no diagnosis, no risk score)")
+def education_breast_changes(lang: str = Query("en", pattern="^(en|hi)$")):
+    return breast_changes(lang)
 
 
 @router.post("/report", tags=["Report"], responses={**ERRORS, 200: {"content": {"application/pdf": {}},

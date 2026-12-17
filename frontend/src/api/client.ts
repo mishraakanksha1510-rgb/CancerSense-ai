@@ -1,6 +1,7 @@
 import axios, { AxiosError } from "axios";
 import type {
-  ApiErrorDetail, ChatResponse, ChatTurn, CompareResponse, ExplainResponse, Features, GlobalImportance,
+  ApiErrorDetail, ChatResponse, ChatTurn, CompareResponse, EducationContent, ExplainResponse, Features, GlobalImportance,
+  ImagePreprocessResult, ImageResearchStatus,
   Health, ModelInfo, ModelName, ModelPerformance, PredictResponse,
 } from "./types";
 
@@ -79,6 +80,13 @@ export const api = {
   explain: (features: Features, model?: ModelName, top_k = 10) =>
     call<ExplainResponse>(() => http.post("/explain", { features, top_k, ...(model ? { model } : {}) })),
   chat: (message: string, history: ChatTurn[]) => call<ChatResponse>(() => http.post("/chat", { message, history })),
+  imageStatus: () => call<ImageResearchStatus>(() => http.get("/image-research/status")),
+  imagePreprocess: (file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return call<ImagePreprocessResult>(() => http.post("/image-research/preprocess", form, { headers: { "Content-Type": "multipart/form-data" } }));
+  },
+  education: (lang: "en" | "hi") => call<EducationContent>(() => http.get("/education/breast-changes", { params: { lang } })),
   /** Returns the PDF blob plus the server-assigned sample id. */
   report: async (features: Features, model?: ModelName, sample_id?: string) => {
     if (!API_CONFIGURED) throw notConfigured();

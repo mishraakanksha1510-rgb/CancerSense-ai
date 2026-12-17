@@ -3,6 +3,7 @@ Prediction, input validation, out-of-distribution (OOD) checks, uncertainty and
 multi-model comparison. Artifacts are loaded once and cached; nothing is retrained.
 """
 
+import hashlib
 import json
 import math
 import numbers
@@ -66,6 +67,11 @@ class ModelRegistry:
         if self.metadata["feature_names"] != FEATURE_NAMES:
             raise ArtifactsMissingError("Saved models were trained with a different feature order. Retrain.")
         self.models = {n: joblib.load(models_dir / m["file"]) for n, m in self.metadata["models"].items()}
+        # Model version = fingerprint of the exact artifacts being served (changes on every retrain).
+        h = hashlib.sha256(meta_path.read_bytes())
+        for m in sorted(self.metadata["models"].values(), key=lambda x: x["file"]):
+            h.update((models_dir / m["file"]).read_bytes())
+        self.model_version = h.hexdigest()[:12]
         self.primary = self.metadata["primary_model"]
         self.train_features: pd.DataFrame = joblib.load(models_dir / "train_features.joblib")
 

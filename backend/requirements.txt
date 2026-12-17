@@ -10,6 +10,9 @@ joblib>=1.3
 python-dotenv>=1.0
 matplotlib>=3.8
 reportlab>=4.0
+pillow>=10.0
+# Required by FastAPI for multipart file uploads (image research module)
+python-multipart>=0.0.9
 # Optional: LLM mode for CancerSense Assistant (local knowledge base works without it)
 anthropic>=2.0
 # Testing

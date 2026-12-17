@@ -1,6 +1,11 @@
 import { Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import Assistant from "./pages/Assistant";
+import Dataset from "./pages/Dataset";
+import ImageResearch from "./pages/ImageResearch";
+import Learn from "./pages/Learn";
+import Methodology from "./pages/Methodology";
+import ResponsibleAI from "./pages/ResponsibleAI";
 import Dashboard from "./pages/Dashboard";
 import Explainability from "./pages/Explainability";
 import ModelComparison from "./pages/ModelComparison";
@@ -20,6 +25,11 @@ export default function App() {
         <Route path="models" element={<ModelComparison />} />
         <Route path="assistant" element={<Assistant />} />
         <Route path="reports" element={<Reports />} />
+        <Route path="image-research" element={<ImageResearch />} />
+        <Route path="learn" element={<Learn />} />
+        <Route path="dataset" element={<Dataset />} />
+        <Route path="methodology" element={<Methodology />} />
+        <Route path="responsible-ai" element={<ResponsibleAI />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

@@ -125,7 +125,8 @@ Example request body used below (a real malignant WDBC sample, dataset ID 842302
     "logistic_regression",
     "random_forest",
     "svm"
-  ]
+  ],
+  "model_version": "64eb940e83a3"
 }
 ```
 
@@ -136,6 +137,7 @@ Use `models_ready` to enable the form, and `chatbot.enabled` / `chatbot.provider
 ```json
 {
   "project": "CancerSense AI (educational research prototype - not a diagnostic device)",
+  "model_version": "64eb940e83a3",
   "dataset": {
     "name": "UCI Wisconsin Diagnostic Breast Cancer (WDBC)",
     "file": "wdbc.data",
@@ -594,7 +596,7 @@ Request: `{"features": {...}}`
     "summary": "Needs caution: one or more warnings apply to this result (see warnings)."
   },
   "warnings": [
-    "MODELS DISAGREE: {'Malignant': ['logistic_regression'], 'Benign': ['random_forest', 'svm']}. Treat this sample as uncertain.",
+    "MODELS DISAGREE: {'Benign': ['random_forest', 'svm'], 'Malignant': ['logistic_regression']}. Treat this sample as uncertain.",
     "At least one model's probability is inside its uncertainty band."
   ],
   "disclaimer": "CancerSense AI is an educational research prototype trained on the public UCI WDBC dataset. It is not a medical device, is not clinically validated and cannot diagnose cancer. Medical decisions require qualified healthcare professionals and clinically validated tests."
@@ -1475,7 +1477,7 @@ Render `answer` as Markdown, list `sources` as links, offer `suggested_questions
 
 Request: `{"features": {...}, "model": "svm", "sample_id": "DEMO-001"}` — `sample_id` optional, `^[A-Za-z0-9_-]{1,40}$`, must never be a name or record number (auto-generated if omitted).
 
-Real response: HTTP 200, `Content-Type: application/pdf`, `Content-Disposition: attachment; filename="cancersense_report_DEMO-001.pdf"`, `X-Sample-Id: DEMO-001`, 54,972 bytes (3 pages).
+Real response: HTTP 200, `Content-Type: application/pdf`, `Content-Disposition: attachment; filename="cancersense_report_DEMO-001.pdf"`, `X-Sample-Id: DEMO-001`, 56,509 bytes (3 pages).
 
 ```js
 async function downloadReport(features) {

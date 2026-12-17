@@ -70,6 +70,14 @@ The FastAPI backend is **not** deployed by this project. Deploy it separately an
 | `/assistant` | **Help Assistant** (labelled **AI Assistant** only when the backend reports an active LLM): chat showing the mode, cited sources, safety flags and suggested questions | `/health`, `/chat` |
 | `/reports` | **Reports:** PDF download for the latest analysis, with an optional non-identifying label | `/report` |
 
+| `/image-research` | **Image research (experimental)**: upload → backend validation and preprocessing preview. **No model, no prediction, nothing stored.** | `/image-research/status`, `/image-research/preprocess` |
+| `/learn` | **Breast changes**: educational guidance; same advice for every change, no scores | `/education/breast-changes?lang=` |
+| `/dataset` | Dataset provenance, split counts, checksum, training ranges for all 30 features | `/model-info` |
+| `/methodology` | Live pipeline, validation rules, test-set usage record, adoption criteria | `/model-info`, `/model-performance` |
+| `/responsible-ai` | What the system does and doesn't do, and its limitations | none (static) |
+
+**Language:** an English/हिंदी switch in the sidebar (`src/i18n`). Navigation, disclaimers, the footer and the education page are translated; long technical pages show an "English only" note. **All Hindi text is a draft pending native-speaker review.**
+
 The latest analysis (your input plus the backend's responses) is kept in `sessionStorage` for the current tab only, so a page refresh doesn't lose it. Chat history is kept the same way. Nothing else is persisted.
 
 ## Responsible-AI behaviour built into the UI

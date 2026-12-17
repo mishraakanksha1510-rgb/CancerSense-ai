@@ -230,6 +230,16 @@ The same record is served by `GET /model-performance` (`test_set_usage`) and sho
 
 `/predict` and `/compare-models` both return `reliability`. The UI and the PDF show the more severe of the two, so they always agree.
 
+### 4.6 Additional modules (kept separate from the numerical model)
+
+| Module | Endpoints | What it does | What it never does |
+|---|---|---|---|
+| Educational guidance (`app/services/education.py`) | `GET /education/breast-changes?lang=en\|hi` | Lists breast changes from CDC/WHO/NCI-based content with **identical advice for every change** (see a qualified professional), plus urgent-care guidance for feeling severely unwell | Diagnose, score, triage, estimate risk, or reassure. Hindi is a draft pending native review. |
+| Image research skeleton (`app/services/image_research.py`) | `GET /image-research/status`, `POST /image-research/preprocess` (multipart) | PNG/JPEG signature check, full decode, size/dimension/pixel-bomb limits, grayscale, metadata removal, 224×224 letterbox, intensity stats, preview; dataset-folder validator requiring a LICENSE file | Predict anything (**no model exists**), store or log images, or combine with the WDBC model |
+| Model version | `/health`, `/model-info`, PDF | 12-character SHA-256 fingerprint of `metadata.json` plus the model files; changes on every retrain | — |
+
+**Image model blocker:** no de-identified image dataset with a verified licence and a patient-level validation plan is part of the project. `GET /image-research/status` lists the requirements and candidate datasets to evaluate (BreakHis, BUSI, CBIS-DDSM). Their licences have **not** been verified.
+
 ## 5. Running the API
 
 ```bash
@@ -266,7 +276,7 @@ python train.py   # once, if models/ is empty
 pytest
 ```
 
-The suite has 140 tests covering:
+The suite has 158 tests covering:
 - dataset loading and the split
 - leakage (the saved scaler matches training-set statistics only)
 - metrics that recompute exactly from the saved models

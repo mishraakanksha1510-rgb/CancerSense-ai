@@ -2,6 +2,7 @@ import { AlertTriangle, CircleAlert, Info, Loader2, RefreshCw, ServerOff, Shield
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { ApiError } from "../api/client";
+import { useI18n } from "../i18n";
 
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
@@ -151,9 +152,10 @@ export function Notice({ tone = "info", title, children }: { tone?: "info" | "wa
 }
 
 export function Disclaimer({ text }: { text?: string }) {
+  const { lang, t } = useI18n();
   return (
-    <Notice tone="warn" title="Educational research prototype — not a diagnosis">
-      {text || "CancerSense AI is not a medical device and is not clinically validated. It cannot diagnose cancer. Medical decisions require qualified healthcare professionals and clinically validated tests."}
+    <Notice tone="warn" title={t("disclaimer.title")}>
+      {lang === "en" ? (text || t("disclaimer.body")) : t("disclaimer.body")}
     </Notice>
   );
 }
