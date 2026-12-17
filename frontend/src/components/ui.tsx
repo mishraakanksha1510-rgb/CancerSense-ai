@@ -96,7 +96,8 @@ export function Skeleton({ className }: { className?: string }) {
 
 export function ErrorState({ error, onRetry }: { error: ApiError; onRetry?: () => void }) {
   const Icon = error.kind === "network" ? WifiOff : error.kind === "unavailable" ? ServerOff : CircleAlert;
-  const title = error.kind === "network" ? "Backend unreachable"
+  const title = error.kind === "config" ? "Backend URL not configured"
+    : error.kind === "network" ? "Backend unreachable"
     : error.kind === "unavailable" ? "Models unavailable"
     : error.kind === "validation" ? "Invalid input"
     : error.kind === "timeout" ? "Request timed out" : "Something went wrong";

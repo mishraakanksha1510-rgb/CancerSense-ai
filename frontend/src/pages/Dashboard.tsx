@@ -1,7 +1,7 @@
 import { ArrowRight, Brain, Database, FlaskConical, Gauge, ShieldCheck, Sparkles } from "lucide-react";
 import { api } from "../api/client";
 import { ImportanceBars, MetricBars } from "../components/charts";
-import { ButtonLink, Card, Disclaimer, ErrorState, Loading, Notice, Stat } from "../components/ui";
+import { Button, ButtonLink, Card, Disclaimer, ErrorState, Loading, Notice, Stat } from "../components/ui";
 import { useBackend } from "../context/BackendContext";
 import { GROUPS, MEASUREMENTS } from "../lib/features";
 import { MODEL_ORDER, SHORT_MODEL, dateTime, metric, pct } from "../lib/format";
@@ -12,6 +12,21 @@ export default function Dashboard() {
   const ready = !!health.data?.models_ready;
   const perf = useApi(api.modelPerformance, [ready], ready);
   const imp = useApi(() => api.featureImportance(), [ready], ready);
+  // Model data is only requested once /health reports ready models. Until then the cards must say why they are empty.
+  const waiting = health.loading;
+  const blocked = !health.loading && !ready;
+  const Unavailable = () => (
+    <div className="space-y-3">
+      <Notice tone="warn" title="Model data unavailable">
+        {health.error?.kind === "config"
+          ? "This deployment is not connected to a backend (VITE_API_BASE_URL is not set). Metrics are only shown when they come from the live backend — none are stored in the frontend."
+          : health.error
+            ? "The backend could not be reached, so no model information can be shown. Metrics are only shown when they come from the live backend."
+            : "The backend is running but has no trained models loaded."}
+      </Notice>
+      <Button variant="secondary" onClick={health.reload}>Retry</Button>
+    </div>
+  );
 
   return (
     <div className="space-y-6">
@@ -62,7 +77,8 @@ export default function Dashboard() {
 
       {/* Model info */}
       <Card title="Trained models" subtitle="Live from GET /model-info">
-        {info.loading && <Loading />}
+        {(waiting || info.loading) && <Loading />}
+        {blocked && <Unavailable />}
         {info.error && <ErrorState error={info.error} onRetry={info.reload} />}
         {info.data && (
           <div className="space-y-4">
@@ -97,7 +113,8 @@ export default function Dashboard() {
       {/* Metrics */}
       <div className="grid gap-6 xl:grid-cols-5">
         <Card className="xl:col-span-3" title="Held-out test performance" subtitle="Live from GET /model-performance · 114 samples never used for training or tuning">
-          {perf.loading && <Loading />}
+          {(waiting || perf.loading) && <Loading />}
+          {blocked && <Unavailable />}
           {perf.error && <ErrorState error={perf.error} onRetry={perf.reload} />}
           {perf.data && (
             <>
@@ -127,7 +144,8 @@ export default function Dashboard() {
         </Card>
 
         <Card className="xl:col-span-2" title="What the primary model relies on" subtitle={imp.data ? `Global SHAP importance · ${imp.data.method} (${imp.data.n_samples} samples)` : "Global SHAP importance"}>
-          {imp.loading && <Loading />}
+          {(waiting || imp.loading) && <Loading />}
+          {blocked && <Unavailable />}
           {imp.error && <ErrorState error={imp.error} onRetry={imp.reload} />}
           {imp.data && (
             <>

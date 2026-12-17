@@ -19,8 +19,11 @@ const NAV = [
 
 function BackendStatus() {
   const { health } = useBackend();
-  const state = health.loading ? "checking" : health.error ? "offline" : health.data?.models_ready ? "online" : "degraded";
+  const state = health.loading ? "checking"
+    : health.error?.kind === "config" ? "unconfigured"
+    : health.error ? "offline" : health.data?.models_ready ? "online" : "degraded";
   const meta = {
+    unconfigured: { dot: "bg-status-warn", text: "Backend URL not set" },
     checking: { dot: "bg-ink-faint", text: "Checking backend…" },
     online: { dot: "bg-status-ok", text: "Backend online" },
     degraded: { dot: "bg-status-warn", text: "Models not loaded" },
@@ -35,7 +38,7 @@ function BackendStatus() {
           <button onClick={health.reload} className="focus-ring ml-auto rounded text-accent hover:underline">Retry</button>
         )}
       </div>
-      <p className="mt-1 truncate text-ink-faint" title={API_BASE_URL}>{API_BASE_URL}</p>
+      <p className="mt-1 truncate text-ink-faint" title={API_BASE_URL || "VITE_API_BASE_URL not set"}>{API_BASE_URL || "VITE_API_BASE_URL not set"}</p>
       {health.data && <p className="mt-0.5 text-ink-faint">API v{health.data.api_version}</p>}
     </div>
   );

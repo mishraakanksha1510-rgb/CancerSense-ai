@@ -38,7 +38,7 @@ npm run dev                       # http://localhost:5173
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `VITE_API_BASE_URL` | `http://localhost:8000` | Backend base URL, with no trailing slash. This is read at build time. |
+| `VITE_API_BASE_URL` | `http://localhost:8000` in `npm run dev` only; **no default in production builds** | Backend base URL, with no trailing slash. This is read at build time and defined only in `src/api/client.ts`. A deployed build without it shows "Backend URL not configured". |
 
 The backend allows CORS from `http://localhost:5173` and `http://127.0.0.1:5173` by default, so keep the frontend on port 5173 (`strictPort` is set). If you serve it from another origin, add that origin to the backend's `CORS_ORIGINS` in `backend/.env`.
 

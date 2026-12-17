@@ -8,7 +8,10 @@ TypeScript types in `src/api/types.ts` mirror those schemas.
 
 `src/api/client.ts` creates one axios instance:
 
-- `baseURL` = `import.meta.env.VITE_API_BASE_URL`, falling back to `http://localhost:8000`.
+- `baseURL` = `import.meta.env.VITE_API_BASE_URL`. This is the only place the backend URL is defined.
+  - In `npm run dev` only, it falls back to `http://localhost:8000`.
+  - In a production build without it, every call fails immediately with `ApiError.kind = "config"` ("Backend URL not configured"). No request is sent and no URL is guessed.
+  - If the URL answers with HTML instead of JSON (for example, it points at the frontend itself), the call fails with a clear error instead of rendering bad data.
 - Timeout: 60 s, or 120 s for the PDF.
 - JSON requests. `POST /report` uses `responseType: "blob"`, and its JSON error bodies are parsed back out of the blob.
 - Every rejection becomes an `ApiError { kind, message, details[], status }` (see the README's error table). Pages never catch raw axios errors.

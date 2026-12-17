@@ -4,11 +4,24 @@ import type {
   Health, ModelInfo, ModelName, ModelPerformance, PredictResponse,
 } from "./types";
 
-export const API_BASE_URL: string = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8000").replace(/\/+$/, "");
+/**
+ * The ONLY place the backend URL is defined.
+ * - Set VITE_API_BASE_URL (build-time) for every deployed build, e.g. https://your-backend.onrender.com
+ * - Local `npm run dev` falls back to http://localhost:8000 for convenience.
+ * - A production build without VITE_API_BASE_URL never guesses a URL: every call fails with kind "config".
+ */
+const DEV_FALLBACK = "http://localhost:8000";
+const configured = (import.meta.env.VITE_API_BASE_URL ?? "").trim();
+export const API_BASE_URL: string = (configured || (import.meta.env.DEV ? DEV_FALLBACK : "")).replace(/\/+$/, "");
+export const API_CONFIGURED = API_BASE_URL !== "";
 
-const http = axios.create({ baseURL: API_BASE_URL, timeout: 60_000, headers: { "Content-Type": "application/json" } });
+const http = axios.create({ baseURL: API_BASE_URL || undefined, timeout: 60_000, headers: { "Content-Type": "application/json" } });
 
-export type ApiErrorKind = "network" | "validation" | "unavailable" | "server" | "timeout" | "unknown";
+export type ApiErrorKind = "config" | "network" | "validation" | "unavailable" | "server" | "timeout" | "unknown";
+
+const notConfigured = () => new ApiError("config",
+  "This deployment has no backend URL. Set the VITE_API_BASE_URL environment variable to the public HTTPS URL " +
+  "of the CancerSense AI backend and redeploy.");
 
 /** Normalised error for every API call. */
 export class ApiError extends Error {
@@ -43,24 +56,32 @@ async function toApiError(err: unknown): Promise<ApiError> {
   return new ApiError("unknown", message || `Request failed (${status})`, body?.details || [], status);
 }
 
-async function call<T>(p: Promise<{ data: T }>): Promise<T> {
-  try { return (await p).data; } catch (err) { throw await toApiError(err); }
+async function call<T>(request: () => Promise<{ data: T; headers?: unknown }>): Promise<T> {
+  if (!API_CONFIGURED) throw notConfigured();
+  let res: { data: T; headers?: unknown };
+  try { res = await request(); } catch (err) { throw await toApiError(err); }
+  // Guard against a mis-pointed base URL (e.g. the frontend's own host) answering with HTML instead of JSON.
+  if (typeof res.data === "string") {
+    throw new ApiError("network", `The server at ${API_BASE_URL} did not return CancerSense API data. Check VITE_API_BASE_URL.`);
+  }
+  return res.data;
 }
 
 export const api = {
-  health: () => call<Health>(http.get("/health")),
-  modelInfo: () => call<ModelInfo>(http.get("/model-info")),
-  modelPerformance: () => call<ModelPerformance>(http.get("/model-performance")),
+  health: () => call<Health>(() => http.get("/health")),
+  modelInfo: () => call<ModelInfo>(() => http.get("/model-info")),
+  modelPerformance: () => call<ModelPerformance>(() => http.get("/model-performance")),
   featureImportance: (model?: ModelName) =>
-    call<GlobalImportance>(http.get("/feature-importance", { params: model ? { model } : {} })),
+    call<GlobalImportance>(() => http.get("/feature-importance", { params: model ? { model } : {} })),
   predict: (features: Features, model?: ModelName) =>
-    call<PredictResponse>(http.post("/predict", { features, ...(model ? { model } : {}) })),
-  compareModels: (features: Features) => call<CompareResponse>(http.post("/compare-models", { features })),
+    call<PredictResponse>(() => http.post("/predict", { features, ...(model ? { model } : {}) })),
+  compareModels: (features: Features) => call<CompareResponse>(() => http.post("/compare-models", { features })),
   explain: (features: Features, model?: ModelName, top_k = 10) =>
-    call<ExplainResponse>(http.post("/explain", { features, top_k, ...(model ? { model } : {}) })),
-  chat: (message: string, history: ChatTurn[]) => call<ChatResponse>(http.post("/chat", { message, history })),
+    call<ExplainResponse>(() => http.post("/explain", { features, top_k, ...(model ? { model } : {}) })),
+  chat: (message: string, history: ChatTurn[]) => call<ChatResponse>(() => http.post("/chat", { message, history })),
   /** Returns the PDF blob plus the server-assigned sample id. */
   report: async (features: Features, model?: ModelName, sample_id?: string) => {
+    if (!API_CONFIGURED) throw notConfigured();
     try {
       const r = await http.post("/report", { features, ...(model ? { model } : {}), ...(sample_id ? { sample_id } : {}) },
         { responseType: "blob", timeout: 120_000 });
@@ -69,7 +90,7 @@ export const api = {
   },
   /** The public WDBC example (dataset ID 842302) published in the backend's OpenAPI schema. */
   exampleFeatures: async (): Promise<Features> => {
-    const spec = await call<{ components?: { schemas?: { Features?: { example?: Features } } } }>(http.get("/openapi.json"));
+    const spec = await call<{ components?: { schemas?: { Features?: { example?: Features } } } }>(() => http.get("/openapi.json"));
     const ex = spec.components?.schemas?.Features?.example;
     if (!ex) throw new ApiError("unknown", "The backend did not publish an example input.");
     return ex;
