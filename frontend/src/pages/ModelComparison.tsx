@@ -56,7 +56,8 @@ export default function ModelComparison() {
   // CV recall: repeated cross-validation when the backend provides it, else the single 5-fold tuning CV.
   const rep = d.model_comparison?.cv;
   const design = d.model_comparison?.design;
-  const cvRecall = (m: ModelName) => rep?.[m]?.recall
+  // Values and method text always come from the same source.
+  const cvRecall = (m: ModelName) => rep?.[m]?.recall && design
     ? `${metric(rep[m].recall.mean)} ± ${rep[m].recall.std.toFixed(3)}`
     : metric(d.cross_validation_train[m].recall.mean);
   const cvNote = rep && design
