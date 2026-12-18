@@ -12,6 +12,8 @@ export interface Analysis {
   submittedAt: string;
   prediction: PredictResponse;
   comparison: CompareResponse | null;
+  /** Set when the input exactly matches a held-out test sample (from GET /test-samples). */
+  testSample?: { dataset_row: number; label: "benign" | "malignant" } | null;
 }
 
 interface Ctx {

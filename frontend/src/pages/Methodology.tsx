@@ -8,7 +8,7 @@ import { useApi } from "../lib/useApi";
 function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
     <li className="flex gap-4">
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand/20 font-display text-sm font-semibold text-brand-soft" aria-hidden>{n}</span>
+      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand/20 font-display text-sm font-semibold text-brand" aria-hidden>{n}</span>
       <div className="min-w-0">
         <h3 className="font-display text-sm font-semibold text-ink">{title}</h3>
         <div className="mt-1 text-sm leading-relaxed text-ink-muted">{children}</div>

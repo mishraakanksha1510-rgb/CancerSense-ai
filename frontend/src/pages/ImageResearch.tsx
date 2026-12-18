@@ -56,7 +56,7 @@ export default function ImageResearch() {
           className={cx("flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-10 text-center transition",
             drag ? "border-brand bg-brand/10" : "border-card-line bg-canvas/40")}
         >
-          <Upload className="h-8 w-8 text-brand-soft" aria-hidden />
+          <Upload className="h-8 w-8 text-brand" aria-hidden />
           <p className="mt-2 text-sm text-ink">Drag an image here, or</p>
           <input id="image-file" ref={inputRef} type="file" accept="image/png,image/jpeg" className="sr-only" tabIndex={-1}
             aria-label="Choose an image file" onChange={(e: ChangeEvent<HTMLInputElement>) => void handle(e.target.files?.[0])} />
@@ -100,7 +100,7 @@ export default function ImageResearch() {
           <Card title="Candidate public datasets to evaluate" subtitle="Not downloaded or used. Licenses and terms must be verified by the team first.">
             <ul className="space-y-2 text-sm">
               {status.data.candidate_public_datasets_to_evaluate.map((d) => (
-                <li key={d.name} className="flex gap-2"><FlaskRound className="mt-0.5 h-4 w-4 shrink-0 text-brand-soft" aria-hidden />
+                <li key={d.name} className="flex gap-2"><FlaskRound className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden />
                   <span><span className="text-ink">{d.name}</span> — <span className="text-ink-muted">{d.note}</span></span></li>
               ))}
             </ul>

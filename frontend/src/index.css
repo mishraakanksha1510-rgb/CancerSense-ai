@@ -3,26 +3,22 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html,
 body {
-  background: #04120d;
-  color: #f2f7f5;
+  background: #f6f8f7;
+  color: #1f2937;
 }
 
 body {
-  background-image:
-    radial-gradient(1200px 600px at 85% -10%, rgba(46, 229, 157, 0.10), transparent 60%),
-    radial-gradient(900px 500px at -10% 110%, rgba(45, 212, 191, 0.06), transparent 60%);
-  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
 
 @layer components {
   .card {
-    @apply min-w-0 rounded-2xl border border-card-line bg-card/90 p-5 backdrop-blur-sm sm:p-6;
+    @apply min-w-0 rounded-card border border-card-line bg-card p-5 shadow-soft sm:p-6;
   }
   .label {
     @apply text-xs font-medium uppercase tracking-wider text-ink-muted;
@@ -31,7 +27,7 @@ body {
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-canvas;
   }
   .input {
-    @apply w-full rounded-lg border border-card-line bg-canvas/70 px-3 py-2 text-sm text-ink placeholder:text-ink-faint transition-colors focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/40;
+    @apply w-full rounded-btn border border-card-line bg-card px-3 py-2 text-sm text-ink placeholder:text-ink-faint transition-colors focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/40;
   }
   .table-base {
     @apply w-full text-left text-sm;

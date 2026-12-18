@@ -1,9 +1,7 @@
 """Regression tests for the audit fixes: SHAP for all 30 features, impossible-input rejection,
 reliability status consistency, and the PDF using the same corrected data."""
 
-import base64
-import re
-import zlib
+import io
 
 import numpy as np
 import pytest
@@ -138,20 +136,9 @@ def test_test_set_usage_is_disclosed(client):
 
 # ----------------------------------------------------------------------------- PDF report
 def _pdf_text(pdf: bytes) -> str:
-    """Decode ReportLab content streams (ASCII85 + Flate, or Flate only)."""
-    out = []
-    for m in re.finditer(rb"stream\r?\n(.*?)endstream", pdf, re.S):
-        raw = m.group(1).strip()
-        for decode in (
-            lambda b: zlib.decompress(base64.a85decode(b if b.startswith(b"<~") else b"<~" + b, adobe=True)),
-            zlib.decompress,
-        ):
-            try:
-                out.append(decode(raw).decode("latin-1"))
-                break
-            except Exception:  # noqa: BLE001 - try the next decoding
-                continue
-    return "\n".join(out)
+    """Extract text with pypdf (handles the embedded DejaVu font used for the check/warning glyphs)."""
+    from pypdf import PdfReader
+    return "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(pdf)).pages)
 
 
 def test_pdf_uses_corrected_shap_values(malignant_sample):
@@ -165,5 +152,29 @@ def test_pdf_uses_corrected_shap_values(malignant_sample):
 def test_pdf_withholds_probability_for_ood_input(malignant_sample):
     f = {**malignant_sample, "radius_mean": 999999.0, "radius_worst": 999999.0}
     text = _pdf_text(build_report(f, None, "AUDIT-OOD")[0])
-    assert "Withheld - input is out of distribution" in text
-    assert "NOT RELIABLE" in text
+    assert "withheld (unfamiliar input)" in text
+    assert "Unfamiliar input" in text and "This input is outside the data the models were trained on." in text
+    assert "Do not rely on this result. Ask an expert to review the sample." in text
+
+
+def test_pdf_layout_and_second_opinion_wording(data):
+    pdf, sid = build_report(data["X"].loc[FN_ROW].to_dict(), None, None)
+    text = _pdf_text(pdf)
+    assert sid.startswith("CS-") and sid in text
+    for s in ("Prediction Report", "1. Input", "2. Model results", "3. Reliability checks", "4. What to do next",
+              "Second opinion disagrees", "Treat this result as unreliable.",
+              "Its measurements look closer to malignant samples than the models suggest.",
+              "Research prototype trained on the public WDBC dataset. Not a medical device. Not a diagnosis.",
+              "30 of 30 valid"):
+        assert s in text, f"PDF missing: {s}"
+
+
+def test_test_samples_endpoint(client, data):
+    j = client.get("/test-samples").json()
+    assert j["count"] == len(data["X_test"]) == 114
+    rows = {s["dataset_row"]: s for s in j["samples"]}
+    assert rows[FN_ROW]["label"] == "malignant"
+    assert set(rows) == set(int(i) for i in data["X_test"].index)
+    from app.services.test_samples import find_test_sample
+    assert find_test_sample(data["X"].loc[FN_ROW].to_dict())["dataset_row"] == FN_ROW
+    assert find_test_sample(data["X_train"].iloc[0].to_dict()) is None

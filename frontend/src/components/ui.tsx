@@ -74,9 +74,9 @@ export function ButtonLink({ to, children, variant = "primary" }: { to: string; 
 export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "brand" | "accent" | "warn" | "danger" | "ok" }) {
   const tones = {
     neutral: "border-card-line bg-card-raised text-ink-muted",
-    brand: "border-brand/40 bg-brand/10 text-brand-soft",
+    brand: "border-brand/40 bg-brand/10 text-brand",
     accent: "border-accent/40 bg-accent/10 text-accent",
-    warn: "border-status-warn/40 bg-status-warn/10 text-status-warn",
+    warn: "border-status-warn/40 bg-status-warn/10 text-status-warntext",
     danger: "border-status-danger/40 bg-status-danger/10 text-status-danger",
     ok: "border-status-ok/40 bg-status-ok/10 text-status-ok",
   };
@@ -137,7 +137,7 @@ export function EmptyState({ icon, title, children, action }: { icon?: ReactNode
 export function Notice({ tone = "info", title, children }: { tone?: "info" | "warn" | "danger"; title?: string; children: ReactNode }) {
   const map = {
     info: { cls: "border-accent/30 bg-accent/5", Icon: Info, ic: "text-accent" },
-    warn: { cls: "border-status-warn/40 bg-status-warn/5", Icon: AlertTriangle, ic: "text-status-warn" },
+    warn: { cls: "border-status-warn/40 bg-status-warn/5", Icon: AlertTriangle, ic: "text-status-warntext" },
     danger: { cls: "border-status-danger/40 bg-status-danger/5", Icon: ShieldAlert, ic: "text-status-danger" },
   }[tone];
   return (

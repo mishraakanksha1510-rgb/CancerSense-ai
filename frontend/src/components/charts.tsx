@@ -4,8 +4,8 @@ import {
 import type { Band, Contribution, ModelName, TestMetrics } from "../api/types";
 import { MODEL_COLORS, MODEL_ORDER, SHAP_COLORS, SHORT_MODEL, num, prob, signed } from "../lib/format";
 
-const AXIS = { stroke: "#2B2140", tick: { fill: "#AAA4B8", fontSize: 12 } };
-const GRID = { stroke: "#2B2140", strokeDasharray: "3 3", vertical: false };
+const AXIS = { stroke: "#E2E8E5", tick: { fill: "#6B7280", fontSize: 12 } };
+const GRID = { stroke: "#E2E8E5", strokeDasharray: "3 3", vertical: false };
 
 function TipBox({ title, rows }: { title: string; rows: { color?: string; label: string; value: string }[] }) {
   return (
@@ -42,7 +42,7 @@ export function ProbabilityMeter({ p, band, threshold = 0.5 }: { p: number; band
       </div>
       <figcaption className="mt-2 flex justify-between text-[11px] text-ink-muted">
         <span>0 · Benign-like</span>
-        <span className="text-status-warn">band {band.lower.toFixed(2)}–{band.upper.toFixed(2)} · threshold {threshold.toFixed(2)}</span>
+        <span className="text-status-warntext">band {band.lower.toFixed(2)}–{band.upper.toFixed(2)} · threshold {threshold.toFixed(2)}</span>
         <span>Malignant-like · 1</span>
       </figcaption>
     </figure>
@@ -72,7 +72,7 @@ export function MetricBars({ test, metrics = ["accuracy", "precision", "recall",
           <XAxis dataKey="metric" {...AXIS} tickLine={false} />
           <YAxis domain={[floor, 1]} {...AXIS} tickLine={false} axisLine={false} tickFormatter={(v) => v.toFixed(2)} />
           <Tooltip
-            cursor={{ fill: "rgba(46,229,157,0.07)" }}
+            cursor={{ fill: "rgba(28,151,112,0.06)" }}
             content={({ active, payload, label }) => active && payload?.length ? (
               <TipBox title={String(label)} rows={payload.map((p) => ({ color: MODEL_COLORS[p.dataKey as string], label: SHORT_MODEL[p.dataKey as string], value: (p.value as number).toFixed(4) }))} />
             ) : null}
@@ -95,10 +95,10 @@ export function RocChart({ test }: { test: Partial<Record<ModelName, TestMetrics
         <LineChart margin={{ top: 8, right: 16, left: -8, bottom: 16 }}>
           <CartesianGrid {...GRID} vertical />
           <XAxis type="number" dataKey="fpr" domain={[0, 1]} {...AXIS} tickLine={false}
-            label={{ value: "False positive rate", position: "insideBottom", offset: -8, fill: "#AAA4B8", fontSize: 12 }} />
+            label={{ value: "False positive rate", position: "insideBottom", offset: -8, fill: "#6B7280", fontSize: 12 }} />
           <YAxis type="number" dataKey="tpr" domain={[0, 1]} {...AXIS} tickLine={false} axisLine={false}
-            label={{ value: "True positive rate", angle: -90, position: "insideLeft", offset: 18, fill: "#AAA4B8", fontSize: 12 }} />
-          <ReferenceLine segment={[{ x: 0, y: 0 }, { x: 1, y: 1 }]} stroke="#7D7690" strokeDasharray="4 4" ifOverflow="extendDomain" />
+            label={{ value: "True positive rate", angle: -90, position: "insideLeft", offset: 18, fill: "#6B7280", fontSize: 12 }} />
+          <ReferenceLine segment={[{ x: 0, y: 0 }, { x: 1, y: 1 }]} stroke="#9CA3AF" strokeDasharray="4 4" ifOverflow="extendDomain" />
           <Tooltip
             content={({ active, payload }) => active && payload?.length ? (
               <TipBox title={`FPR ${num(payload[0].payload.fpr, 3)}`} rows={payload.map((p) => ({ color: MODEL_COLORS[p.name as string], label: SHORT_MODEL[p.name as string], value: `TPR ${num(p.payload.tpr, 3)}` }))} />
@@ -127,9 +127,9 @@ export function ShapBars({ items, outputSpace }: { items: Contribution[]; output
           <CartesianGrid {...GRID} horizontal={false} vertical />
           <XAxis type="number" {...AXIS} tickLine={false} tickFormatter={(v) => Number(v).toFixed(2)} />
           <YAxis type="category" dataKey="label" width={170} {...AXIS} tickLine={false} axisLine={false} interval={0} />
-          <ReferenceLine x={0} stroke="#7D7690" />
+          <ReferenceLine x={0} stroke="#9CA3AF" />
           <Tooltip
-            cursor={{ fill: "rgba(46,229,157,0.07)" }}
+            cursor={{ fill: "rgba(28,151,112,0.06)" }}
             content={({ active, payload }) => {
               if (!active || !payload?.length) return null;
               const c = payload[0].payload as Contribution;
@@ -166,7 +166,7 @@ export function ImportanceBars({ items, color = "#1FB57A" }: { items: { display_
           <XAxis type="number" {...AXIS} tickLine={false} tickFormatter={(v) => Number(v).toFixed(2)} />
           <YAxis type="category" dataKey="display_name" width={170} {...AXIS} tickLine={false} axisLine={false} interval={0} />
           <Tooltip
-            cursor={{ fill: "rgba(46,229,157,0.07)" }}
+            cursor={{ fill: "rgba(28,151,112,0.06)" }}
             content={({ active, payload }) => active && payload?.length ? (
               <TipBox title={payload[0].payload.display_name} rows={[{ color, label: "Mean |SHAP|", value: (payload[0].value as number).toFixed(4) }]} />
             ) : null}

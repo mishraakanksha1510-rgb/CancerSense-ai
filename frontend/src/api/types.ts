@@ -15,6 +15,9 @@ export interface Health {
   error?: string;
 }
 
+export interface TestSample { dataset_row: number; label: "benign" | "malignant"; features: Features }
+export interface TestSamples { count: number; note: string; samples: TestSample[] }
+
 export interface ImageResearchStatus {
   model_available: false;
   reason: string;

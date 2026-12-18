@@ -11,6 +11,7 @@ from app.schemas import (
 )
 from app.services import chatbot, image_research
 from app.services.education import breast_changes
+from app.services.test_samples import test_samples
 from app.services.explainability import explain, get_global_importance
 from app.services.prediction import (
     DISCLAIMER, VALIDATION_RULES, compare_models, feature_display_name, get_registry, predict,
@@ -93,6 +94,16 @@ async def chat_endpoint(req: ChatRequest):
     return await run_in_threadpool(chatbot.chat, req.message, [t.model_dump() for t in req.history])
 
 
+@router.get("/test-samples", tags=["Models"],
+            summary="Held-out WDBC test samples with their real labels (public dataset; not used for training)")
+def list_test_samples():
+    samples = test_samples()
+    return {"count": len(samples),
+            "note": ("Held-out test split of the public UCI WDBC dataset. These samples were not used to train, tune or "
+                     "select the models; the test set was later inspected to analyse errors (see /model-performance)."),
+            "samples": samples}
+
+
 @router.get("/image-research/status", tags=["Image research (experimental)"],
             summary="Status of the experimental image module (no model is available)")
 def image_research_status():
@@ -125,5 +136,5 @@ def education_breast_changes(lang: str = Query("en", pattern="^(en|hi)$")):
 def report_endpoint(req: ReportRequest):
     pdf, sample_id = build_report(req.features.model_dump(), req.model, req.sample_id)
     return Response(pdf, media_type="application/pdf",
-                    headers={"Content-Disposition": f'attachment; filename="cancersense_report_{sample_id}.pdf"',
+                    headers={"Content-Disposition": 'attachment; filename="CancerSense_Report.pdf"',
                              "X-Sample-Id": sample_id})

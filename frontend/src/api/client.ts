@@ -1,7 +1,7 @@
 import axios, { AxiosError } from "axios";
 import type {
   ApiErrorDetail, ChatResponse, ChatTurn, CompareResponse, EducationContent, ExplainResponse, Features, GlobalImportance,
-  ImagePreprocessResult, ImageResearchStatus,
+  ImagePreprocessResult, ImageResearchStatus, TestSamples,
   Health, ModelInfo, ModelName, ModelPerformance, PredictResponse,
 } from "./types";
 
@@ -80,6 +80,7 @@ export const api = {
   explain: (features: Features, model?: ModelName, top_k = 10) =>
     call<ExplainResponse>(() => http.post("/explain", { features, top_k, ...(model ? { model } : {}) })),
   chat: (message: string, history: ChatTurn[]) => call<ChatResponse>(() => http.post("/chat", { message, history })),
+  testSamples: () => call<TestSamples>(() => http.get("/test-samples")),
   imageStatus: () => call<ImageResearchStatus>(() => http.get("/image-research/status")),
   imagePreprocess: (file: File) => {
     const form = new FormData();

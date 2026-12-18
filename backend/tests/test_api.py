@@ -58,7 +58,8 @@ def test_report_pdf(client):
     r = client.post("/report", json={**BODY, "sample_id": "TEST-1"})
     assert r.status_code == 200
     assert r.headers["content-type"] == "application/pdf" and r.content.startswith(b"%PDF")
-    assert "TEST-1" in r.headers["content-disposition"]
+    assert r.headers["content-disposition"] == 'attachment; filename="CancerSense_Report.pdf"'
+    assert r.headers["x-sample-id"] == "TEST-1"
 
 
 @pytest.mark.parametrize("body,field", [

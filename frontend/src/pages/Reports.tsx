@@ -39,7 +39,8 @@ function ReportForm({ a }: { a: Analysis }) {
     setError(null);
     try {
       const { blob, sampleId: sid } = await api.report(a.features, model, sampleId || undefined);
-      const file = `cancersense_report_${sid}.pdf`;
+      const file = "CancerSense_Report.pdf";
+      void sid;
       const url = URL.createObjectURL(blob);
       const link = Object.assign(document.createElement("a"), { href: url, download: file });
       document.body.appendChild(link);
@@ -107,7 +108,7 @@ function ReportForm({ a }: { a: Analysis }) {
 
       <Card className="lg:col-span-2" title="What the report contains">
         <ul className="space-y-2 text-sm text-ink-muted">
-          {CONTENTS.map((c) => <li key={c} className="flex gap-2"><FileText className="mt-0.5 h-4 w-4 shrink-0 text-brand-soft" aria-hidden />{c}</li>)}
+          {CONTENTS.map((c) => <li key={c} className="flex gap-2"><FileText className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden />{c}</li>)}
         </ul>
         <div className="mt-4"><Notice tone="info">The report contains no personal information. It is generated on demand and not stored by the server.</Notice></div>
       </Card>

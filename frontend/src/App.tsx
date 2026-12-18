@@ -12,6 +12,7 @@ import Explainability from "./pages/Explainability";
 import ModelComparison from "./pages/ModelComparison";
 import NotFound from "./pages/NotFound";
 import Predict from "./pages/Predict";
+import Reliability from "./pages/Reliability";
 import Reports from "./pages/Reports";
 import Results from "./pages/Results";
 
@@ -26,6 +27,7 @@ export default function App() {
         <Route path="models" element={<ModelComparison />} />
         <Route path="assistant" element={<Assistant />} />
         <Route path="reports" element={<Reports />} />
+        <Route path="reliability" element={<Reliability />} />
         <Route path="image-research" element={<ImageResearch />} />
         <Route path="learn" element={<Learn />} />
         <Route path="about" element={<About />} />
