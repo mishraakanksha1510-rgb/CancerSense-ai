@@ -16,6 +16,7 @@ A model may only be added after a de-identified dataset with a verified license 
 
 import base64
 import io
+import os
 from pathlib import Path
 
 import numpy as np
@@ -30,6 +31,22 @@ SIGNATURES = {b"\x89PNG\r\n\x1a\n": "PNG", b"\xff\xd8\xff": "JPEG"}
 DISCLAIMER = ("Experimental research module. There is NO trained image model: no prediction, score or probability "
               "is produced. Not a medical device and not clinically validated. Uploaded images are processed in "
               "memory only and are not stored.")
+
+def image_model_enabled() -> bool:
+    """Feature flag IMAGE_MODEL_ENABLED (server env). It can only switch the image model on if a model is loaded;
+    this project ships no image model, so prediction stays unavailable whatever the flag says."""
+    return os.getenv("IMAGE_MODEL_ENABLED", "false").strip().lower() in ("1", "true", "yes")
+
+
+IMAGE_MODEL = None   # no trained image model exists in this project
+
+
+def model_available() -> bool:
+    return image_model_enabled() and IMAGE_MODEL is not None
+
+
+NOT_AVAILABLE_MESSAGE = ("Image prediction is planned for the next version. "
+                         "Today the AI prediction uses the 30 cell measurements.")
 
 STATUS = {
     "model_available": False,
@@ -100,6 +117,11 @@ def preprocess(img: Image.Image) -> tuple[np.ndarray, Image.Image, list[str]]:
     return arr, boxed, steps
 
 
+def status() -> dict:
+    return {**STATUS, "image_model_enabled": image_model_enabled(), "model_available": model_available(),
+            "not_available_message": NOT_AVAILABLE_MESSAGE}
+
+
 def analyse_upload(data: bytes, filename: str | None = None) -> dict:
     img, fmt = validate_and_load(data)
     original = {"format": fmt, "width": img.size[0], "height": img.size[1], "mode": img.mode, "size_bytes": len(data)}
@@ -112,6 +134,13 @@ def analyse_upload(data: bytes, filename: str | None = None) -> dict:
         "prediction": None,
         "message": "File validated and preprocessed for research purposes. No model exists, so no prediction is made.",
         "original": original,
+        "checks": {
+            "signature_verified": True,                       # validate_and_load raised otherwise
+            "decoded_in_full": True,
+            "width": original["width"], "height": original["height"],
+            "under_size_limit": len(data) <= MAX_BYTES, "max_upload_mb": MAX_BYTES // (1024 * 1024),
+            "stored": False,
+        },
         "preprocessing": {
             "steps": steps, "output_shape": list(arr.shape),
             "intensity": {"mean": float(arr.mean()), "std": float(arr.std()), "min": float(arr.min()), "max": float(arr.max())},

@@ -14,7 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.routes import router
-from app.config import API_VERSION, CORS_ORIGINS
+from app.config import API_VERSION, CORS_ORIGIN_REGEX, CORS_ORIGINS
 from app.services.prediction import ArtifactsMissingError, InputValidationError, get_registry
 
 log = logging.getLogger("cancersense")
@@ -40,7 +40,8 @@ app = FastAPI(
                  "Diagnostic Breast Cancer dataset. **Not a medical device and not for clinical use.**"),
     lifespan=lifespan,
 )
-app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_credentials=False,
+app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_origin_regex=CORS_ORIGIN_REGEX,
+                   allow_credentials=False,
                    allow_methods=["GET", "POST", "OPTIONS"], allow_headers=["*"],
                    expose_headers=["Content-Disposition", "X-Sample-Id"])
 

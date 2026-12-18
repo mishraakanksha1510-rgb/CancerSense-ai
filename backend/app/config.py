@@ -9,10 +9,15 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BACKEND_DIR / ".env")  # optional; real environment variables take precedence
 
 API_VERSION = "1.0.0"
+# Repeated cross-validation used for the SVM-vs-LR comparison (analysis/model_comparison.py).
+COMPARISON_REPEATS = 10
+COMPARISON_FOLDS = 5
 CORS_ORIGINS = [o.strip() for o in os.getenv(
     "CORS_ORIGINS",
     "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173",
 ).split(",") if o.strip()]
+# Vercel preview deployments of the frontend project (public API, no credentials, so a pattern is acceptable).
+CORS_ORIGIN_REGEX = os.getenv("CORS_ORIGIN_REGEX", r"https://cancersense-ai-web(-[a-z0-9-]+)?\.vercel\.app") or None
 DATASET_DIR = BACKEND_DIR / "dataset"
 MODELS_DIR = BACKEND_DIR / "models"
 RAW_DATA_PATH = DATASET_DIR / "wdbc.data"

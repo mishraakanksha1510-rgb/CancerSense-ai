@@ -19,12 +19,12 @@ from sklearn.metrics import (
 )
 from sklearn.model_selection import RepeatedStratifiedKFold
 
-from app.config import MODELS_DIR, RANDOM_STATE
+from app.config import COMPARISON_FOLDS, COMPARISON_REPEATS, MODELS_DIR, RANDOM_STATE
 from app.services.model_training import build_candidates, fit_calibrated
 from app.services.prediction import get_registry
 from load_data import load_features_target, split_train_test
 
-N_REPEATS = 10
+N_REPEATS = COMPARISON_REPEATS
 
 
 def ece(y, p, bins=10):
@@ -53,7 +53,7 @@ def main() -> None:
         params = {f"clf__{k}": v for k, v in reg.metadata["models"][n]["best_params"].items()}
         tuned[n] = pipe.set_params(**params)
 
-    rskf = RepeatedStratifiedKFold(n_splits=5, n_repeats=N_REPEATS, random_state=RANDOM_STATE)
+    rskf = RepeatedStratifiedKFold(n_splits=COMPARISON_FOLDS, n_repeats=N_REPEATS, random_state=RANDOM_STATE)
     per_fold = {n: [] for n in names}
     oof = {n: np.zeros((N_REPEATS, len(y_train))) for n in names}
     ytr = y_train.to_numpy()

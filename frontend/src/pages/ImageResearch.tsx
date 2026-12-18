@@ -1,40 +1,16 @@
-import { FlaskRound, ImageOff, Upload } from "lucide-react";
-import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
-import { ApiError, api } from "../api/client";
-import type { ImagePreprocessResult } from "../api/types";
-import { Badge, Button, Card, ErrorState, Loading, Notice, PageHeader, cx } from "../components/ui";
+import { FlaskRound } from "lucide-react";
+import { api } from "../api/client";
+import { ImageFlow } from "../components/ImageFlow";
+import { Card, ErrorState, Loading, Notice, PageHeader } from "../components/ui";
 import { EnglishOnlyNote } from "../i18n";
-import { num } from "../lib/format";
 import { useApi } from "../lib/useApi";
 
-const ACCEPT = ["image/png", "image/jpeg"];
-
 /**
- * Experimental image research page. Validates and preprocesses an image on the backend, in memory.
+ * Experimental image research page. Validates an image on the backend, in memory (shared ImageFlow).
  * There is NO image model: this page never shows a prediction, score or probability.
  */
 export default function ImageResearch() {
   const status = useApi(api.imageStatus, []);
-  const [result, setResult] = useState<ImagePreprocessResult | null>(null);
-  const [error, setError] = useState<ApiError | null>(null);
-  const [clientError, setClientError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [drag, setDrag] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const maxMb = status.data?.max_upload_mb ?? 10;
-
-  const handle = async (file: File | undefined) => {
-    setResult(null); setError(null); setClientError(null);
-    if (!file) return;
-    if (!ACCEPT.includes(file.type)) { setClientError("Only PNG and JPEG images are accepted."); return; }
-    if (file.size > maxMb * 1024 * 1024) { setClientError(`The file is larger than ${maxMb} MB.`); return; }
-    setBusy(true);
-    try { setResult(await api.imagePreprocess(file)); }
-    catch (e) { setError(e as ApiError); }
-    finally { setBusy(false); if (inputRef.current) inputRef.current.value = ""; }
-  };
-
-  const onDrop = (e: DragEvent) => { e.preventDefault(); setDrag(false); void handle(e.dataTransfer.files?.[0]); };
 
   return (
     <div className="space-y-6">
@@ -48,46 +24,7 @@ export default function ImageResearch() {
         processed in memory and are not stored.
       </Notice>
 
-      <Card title="Try the preprocessing pipeline" subtitle={`PNG or JPEG, up to ${maxMb} MB. Checked by file signature, decoded in full, size-limited.`}>
-        <div
-          onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
-          onDragLeave={() => setDrag(false)}
-          onDrop={onDrop}
-          className={cx("flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-10 text-center transition",
-            drag ? "border-brand bg-brand/10" : "border-card-line bg-canvas/40")}
-        >
-          <Upload className="h-8 w-8 text-brand" aria-hidden />
-          <p className="mt-2 text-sm text-ink">Drag an image here, or</p>
-          <input id="image-file" ref={inputRef} type="file" accept="image/png,image/jpeg" className="sr-only" tabIndex={-1}
-            aria-label="Choose an image file" onChange={(e: ChangeEvent<HTMLInputElement>) => void handle(e.target.files?.[0])} />
-          <Button type="button" variant="secondary" className="mt-2" onClick={() => inputRef.current?.click()} loading={busy}>Choose a file</Button>
-        </div>
-        {busy && <Loading label="Validating and preprocessing on the backend…" />}
-        {clientError && <p role="alert" className="mt-3 text-sm text-status-danger">{clientError}</p>}
-        {error && <div className="mt-4"><ErrorState error={error} /></div>}
-      </Card>
-
-      {result && (
-        <Card title="Preprocessing result" actions={<Badge tone="neutral"><ImageOff className="h-3 w-3" aria-hidden /> no prediction</Badge>}>
-          <div className="grid gap-6 md:grid-cols-[auto,1fr]">
-            <figure>
-              <img src={`data:image/png;base64,${result.preview_png_base64}`} width={224} height={224}
-                alt="Preprocessed 224 by 224 grayscale preview of the uploaded image" className="rounded-lg border border-card-line" />
-              <figcaption className="mt-1 text-[11px] text-ink-faint">Preprocessed preview (metadata removed)</figcaption>
-            </figure>
-            <div className="space-y-4 text-sm">
-              <p className="text-ink">{result.message}</p>
-              <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1 text-ink-muted">
-                <dt>Original</dt><dd className="text-ink">{result.original.format} · {result.original.width}×{result.original.height} · {result.original.mode} · {(result.original.size_bytes / 1024).toFixed(0)} KB</dd>
-                <dt>Output</dt><dd className="text-ink">{result.preprocessing.output_shape.join("×")} grayscale, values in [0, 1]</dd>
-                <dt>Intensity</dt><dd className="text-ink">mean {num(result.preprocessing.intensity.mean, 3)} · SD {num(result.preprocessing.intensity.std, 3)}</dd>
-                <dt>Stored</dt><dd className="text-ink">{result.stored ? "yes" : "no — processed in memory only"}</dd>
-              </dl>
-              <ol className="list-decimal space-y-1 pl-5 text-ink-muted">{result.preprocessing.steps.map((s) => <li key={s}>{s}</li>)}</ol>
-            </div>
-          </div>
-        </Card>
-      )}
+      <ImageFlow />
 
       {status.loading && <Loading />}
       {status.error && <ErrorState error={status.error} onRetry={status.reload} />}

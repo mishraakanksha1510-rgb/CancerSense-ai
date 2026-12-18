@@ -1,15 +1,16 @@
 """HTTP endpoints. All heavy objects are loaded once and cached; nothing is retrained per request."""
 
-from fastapi import APIRouter, File, Query, UploadFile
+from fastapi import APIRouter, File, Query, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 
 from app.config import API_VERSION, CLASS_NAMES, FEATURE_NAMES, TEST_SET_USAGE
 from app.schemas import (
+    AssistantRequest,
     ChatRequest, ChatResponse, CompareRequest, CompareResponse, ErrorResponse, ExplainRequest,
     ExplainResponse, ModelName, PredictRequest, PredictResponse, ReportRequest,
 )
-from app.services import chatbot, image_research
+from app.services import assistant, chatbot, image_research
 from app.services.education import breast_changes
 from app.services.test_samples import test_samples
 from app.services.explainability import explain, get_global_importance
@@ -33,7 +34,7 @@ def health():
     except Exception as e:  # report, don't crash
         ready, detail = False, {"error": str(e)}
     return {"status": "ok" if ready else "degraded", "models_ready": ready, "api_version": API_VERSION,
-            "chatbot": chatbot.llm_status(), **detail}
+            "chatbot": chatbot.llm_status(), "assistant": assistant.status(), **detail}
 
 
 @router.get("/model-info", tags=["Models"], responses=ERRORS, summary="Models, features and training setup")
@@ -104,10 +105,34 @@ def list_test_samples():
             "samples": samples}
 
 
+def _client_ip(request: Request) -> str:
+    fwd = request.headers.get("x-forwarded-for", "")
+    return fwd.split(",")[0].strip() or (request.client.host if request.client else "unknown")
+
+
+@router.get("/assistant/status", tags=["Assistant"], summary="Which mode the assistant is in (no secrets)")
+def assistant_status():
+    return assistant.status()
+
+
+@router.post("/assistant/chat", tags=["Assistant"], responses={422: ERRORS[422], 429: {"model": ErrorResponse}},
+             summary="Streaming assistant (server-sent events). Uses an LLM when LLM_API_KEY is set, else the knowledge base")
+def assistant_chat(req: AssistantRequest, request: Request):
+    ok, retry = assistant.limiter.allow(_client_ip(request))
+    if not ok:
+        return JSONResponse(status_code=429, headers={"Retry-After": str(retry)},
+                            content={"error": "rate_limited", "details": [],
+                                     "message": f"Too many questions. Please wait {retry} seconds and try again."})
+    ctx = req.context.model_dump() if req.context else None
+    return StreamingResponse(assistant.stream_chat(req.message, [t.model_dump() for t in req.history], ctx),
+                             media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
 @router.get("/image-research/status", tags=["Image research (experimental)"],
             summary="Status of the experimental image module (no model is available)")
 def image_research_status():
-    return image_research.STATUS
+    return image_research.status()
 
 
 @router.post("/image-research/preprocess", tags=["Image research (experimental)"],
@@ -122,6 +147,16 @@ async def image_research_preprocess(file: UploadFile = File(...)):
         status = 413 if e.code == "too_large" else 422
         return JSONResponse(status_code=status, content={"error": "image_validation_error", "message": str(e),
                                                          "details": [{"field": "file", "type": e.code, "message": str(e)}]})
+
+
+@router.post("/image-research/predict", tags=["Image research (experimental)"],
+             summary="Image prediction (only when IMAGE_MODEL_ENABLED and a real image model is loaded)",
+             responses={503: {"model": ErrorResponse, "description": "No image model available"}})
+async def image_research_predict(file: UploadFile = File(...)):
+    await file.close()
+    # No image model exists in this project: never fabricate a label, probability or heatmap.
+    return JSONResponse(status_code=503, content={"error": "image_model_unavailable",
+                                                  "message": image_research.NOT_AVAILABLE_MESSAGE, "details": []})
 
 
 @router.get("/education/breast-changes", tags=["Education"],

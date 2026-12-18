@@ -361,6 +361,93 @@
         }
       }
     },
+    "/test-samples": {
+      "get": {
+        "tags": [
+          "Models"
+        ],
+        "summary": "Held-out WDBC test samples with their real labels (public dataset; not used for training)",
+        "operationId": "list_test_samples_test_samples_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/assistant/status": {
+      "get": {
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "Which mode the assistant is in (no secrets)",
+        "operationId": "assistant_status_assistant_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/assistant/chat": {
+      "post": {
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "Streaming assistant (server-sent events). Uses an LLM when LLM_API_KEY is set, else the knowledge base",
+        "operationId": "assistant_chat_assistant_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistantRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/image-research/status": {
       "get": {
         "tags": [
@@ -422,6 +509,55 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/image-research/predict": {
+      "post": {
+        "tags": [
+          "Image research (experimental)"
+        ],
+        "summary": "Image prediction (only when IMAGE_MODEL_ENABLED and a real image model is loaded)",
+        "operationId": "image_research_predict_image_research_predict_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_image_research_predict_image_research_predict_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "503": {
+            "description": "No image model available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -567,6 +703,59 @@
           "note"
         ],
         "title": "Agreement"
+      },
+      "AssistantRequest": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Message",
+            "examples": [
+              "What does a SHAP value mean?"
+            ]
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/ChatTurn"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "History",
+            "description": "Previous turns (optional; the server is stateless)."
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "AssistantRequest"
+      },
+      "Body_image_research_predict_image_research_predict_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_image_research_predict_image_research_predict_post"
       },
       "Body_image_research_preprocess_image_research_preprocess_post": {
         "properties": {
@@ -844,6 +1033,97 @@
           "disclaimer"
         ],
         "title": "CompareResponse"
+      },
+      "ContextCheck": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 20,
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Title"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "message"
+        ],
+        "title": "ContextCheck"
+      },
+      "ContextModelProb": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Model"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Label",
+            "description": "e.g. \"97% benign-like\""
+          },
+          "probability_malignant": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Probability Malignant"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model",
+          "label"
+        ],
+        "title": "ContextModelProb"
+      },
+      "ContextShap": {
+        "properties": {
+          "feature": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Feature"
+          },
+          "shap_value": {
+            "type": "number",
+            "title": "Shap Value"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "malignant",
+              "benign"
+            ],
+            "title": "Direction"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "feature",
+          "shap_value",
+          "direction"
+        ],
+        "title": "ContextShap"
       },
       "Contribution": {
         "properties": {
@@ -1760,6 +2040,74 @@
           "features"
         ],
         "title": "ReportRequest"
+      },
+      "ResultContext": {
+        "properties": {
+          "primary_model": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Model"
+          },
+          "reliability": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reliability"
+          },
+          "model_probabilities": {
+            "items": {
+              "$ref": "#/components/schemas/ContextModelProb"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Model Probabilities"
+          },
+          "checks_fired": {
+            "items": {
+              "$ref": "#/components/schemas/ContextCheck"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Checks Fired"
+          },
+          "top_shap": {
+            "items": {
+              "$ref": "#/components/schemas/ContextShap"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Top Shap"
+          },
+          "test_sample_label": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Test Sample Label"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ResultContext",
+        "description": "The user's current result, sent by the browser from its session (never stored on the server)."
       },
       "Source": {
         "properties": {

@@ -1,8 +1,9 @@
 import {
-  BarChart3, BookOpen, Box, Gauge, Globe, Home, ImageIcon, Info, Menu, MessageSquareText, Sparkles, X, type LucideIcon,
+  BarChart3, BookOpen, Box, Gauge, Globe, Home, ImageIcon, Info, Loader2, Menu, MessageSquareText, Sparkles, X, type LucideIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { onSlowChange } from "../api/client";
 import { useBackend } from "../context/BackendContext";
 import { useI18n, type TKey } from "../i18n";
 import { RibbonLogo } from "./art";
@@ -100,6 +101,18 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
+/** Global notice while any API request has been pending for more than 5 s (free backend waking up). */
+function WakingBanner() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => onSlowChange(setSlow), []);
+  if (!slow) return null;
+  return (
+    <div role="status" aria-live="polite" className="mb-4 flex items-center gap-2 rounded-btn border border-status-warn/50 bg-status-warnbg px-4 py-3 text-sm font-medium text-status-warntext">
+      <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden /> Waking up the server, this can take up to 50 seconds
+    </div>
+  );
+}
+
 export function Layout() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
@@ -113,13 +126,15 @@ export function Layout() {
   }, [open]);
 
   return (
-    <div className="min-h-screen">
+    // The sidebar column colour is also painted on the page wrapper, so it reaches the bottom of long pages
+    // (including full-page screenshots and print), not only the viewport.
+    <div className="min-h-screen lg:bg-[linear-gradient(to_right,#FFFFFF_0,#FFFFFF_329px,#E2E8E5_329px,#E2E8E5_330px,transparent_330px)]">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-btn focus:bg-brand focus:px-4 focus:py-2 focus:text-white">
         Skip to content
       </a>
 
       {/* Desktop sidebar (330px) */}
-      <aside className="fixed inset-y-0 left-0 hidden w-[330px] flex-col gap-8 overflow-y-auto border-r border-card-line bg-card px-6 py-7 lg:flex">
+      <aside className="fixed inset-y-0 left-0 hidden h-screen w-[330px] flex-col gap-8 overflow-y-auto border-r border-card-line bg-card px-6 py-7 lg:flex">
         <Brand />
         <Nav />
         <div className="mt-auto"><StatusLine /></div>
@@ -157,6 +172,7 @@ export function Layout() {
             <LanguageSwitch />
             <PrototypePill />
           </div>
+          <WakingBanner />
           {lang === "hi" && <p className="mb-4 text-right text-xs text-status-warntext">{t("lang.reviewNote")}</p>}
           <Outlet />
         </div>

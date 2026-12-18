@@ -149,7 +149,7 @@ def _sources(entries: list[dict]) -> list[dict]:
 
 def llm_status() -> dict:
     provider = os.getenv("LLM_PROVIDER", "auto").lower()
-    has_key = bool(os.getenv("ANTHROPIC_API_KEY"))
+    has_key = bool(os.getenv("LLM_API_KEY") or os.getenv("ANTHROPIC_API_KEY"))
     enabled = provider in ("auto", "anthropic") and has_key
     return {"provider": "anthropic" if enabled else "none", "enabled": enabled,
             "model": os.getenv("ANTHROPIC_MODEL", DEFAULT_ANTHROPIC_MODEL) if enabled else None,
@@ -184,7 +184,7 @@ def _ask_llm(message: str, history: list[dict], retrieved: list[dict]) -> str | 
     if msgs[0]["role"] != "user":
         msgs = msgs[1:]
     try:
-        client = anthropic.Anthropic(timeout=float(os.getenv("LLM_TIMEOUT_SECONDS", "45")), max_retries=1)
+        client = anthropic.Anthropic(api_key=os.getenv("LLM_API_KEY") or os.getenv("ANTHROPIC_API_KEY"), timeout=float(os.getenv("LLM_TIMEOUT_SECONDS", "45")), max_retries=1)
         response = client.beta.messages.create(
             model=os.getenv("ANTHROPIC_MODEL", DEFAULT_ANTHROPIC_MODEL),
             max_tokens=4096,

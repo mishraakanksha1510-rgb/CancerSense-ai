@@ -66,6 +66,38 @@ class ChatRequest(_Strict):
                                     description="Previous turns (optional; the server is stateless).")
 
 
+class ContextModelProb(_Strict):
+    model: str = Field(..., max_length=60)
+    label: str = Field(..., max_length=60, description='e.g. "97% benign-like"')
+    probability_malignant: float | None = Field(None, ge=0, le=1)
+
+
+class ContextCheck(_Strict):
+    id: str = Field(..., max_length=20)
+    title: str = Field(..., max_length=80)
+    message: str = Field(..., max_length=300)
+
+
+class ContextShap(_Strict):
+    feature: str = Field(..., max_length=80)
+    shap_value: float
+    direction: Literal["malignant", "benign"]
+
+
+class ResultContext(_Strict):
+    """The user's current result, sent by the browser from its session (never stored on the server)."""
+    primary_model: str | None = Field(None, max_length=60)
+    reliability: str | None = Field(None, max_length=40)
+    model_probabilities: list[ContextModelProb] = Field(default_factory=list, max_length=3)
+    checks_fired: list[ContextCheck] = Field(default_factory=list, max_length=6)
+    top_shap: list[ContextShap] = Field(default_factory=list, max_length=5)
+    test_sample_label: str | None = Field(None, max_length=20)
+
+
+class AssistantRequest(ChatRequest):
+    context: ResultContext | None = None
+
+
 # ----------------------------------------------------------------------------- responses
 class _Out(BaseModel):
     model_config = ConfigDict(protected_namespaces=())

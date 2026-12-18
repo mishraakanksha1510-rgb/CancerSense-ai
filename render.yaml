@@ -18,9 +18,15 @@ services:
       # Frontend origin(s) allowed by CORS (comma-separated, no trailing slash).
       - key: CORS_ORIGINS
         value: https://cancersense-ai-web.vercel.app
-      # Chatbot: "auto" uses Claude only if ANTHROPIC_API_KEY is set; otherwise the local knowledge base.
+      # Vercel preview deployments of the frontend (regex; default shown).
+      - key: CORS_ORIGIN_REGEX
+        value: https://cancersense-ai-web(-[a-z0-9-]+)?\.vercel\.app
+      # Assistant: uses Claude only if LLM_API_KEY is set; otherwise the local knowledge base.
       - key: LLM_PROVIDER
-        value: auto
-      # Optional. Set it in the Render dashboard; never commit it.
-      - key: ANTHROPIC_API_KEY
+        value: anthropic
+      # Optional. Set it in the Render dashboard; never commit it. It never reaches the browser.
+      - key: LLM_API_KEY
         sync: false
+      # Image prediction stays off: no image model exists in this project.
+      - key: IMAGE_MODEL_ENABLED
+        value: "false"

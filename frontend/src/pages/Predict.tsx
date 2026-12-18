@@ -1,6 +1,6 @@
 import { CheckCircle2, ClipboardPaste, Database, Eraser, FileUp, Loader2 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useMemo, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from "react";
+import { useNavigate } from "react-router-dom";
 import { ApiError, api } from "../api/client";
 import type { Features, TestSample } from "../api/types";
 import { Badge, Button, Card, ErrorState, PageHeader, cx } from "../components/ui";
@@ -9,6 +9,8 @@ import { useBackend } from "../context/BackendContext";
 import { FEATURE_NAMES, GROUPS, MEASUREMENTS, type GroupKey } from "../lib/features";
 import { num } from "../lib/format";
 import { getTestSamples, matchTestSample } from "../lib/testSamples";
+import { parseCsv, parsePaste } from "../lib/parse";
+import { ImageFlow } from "../components/ImageFlow";
 
 type Values = Record<string, string>;
 const EMPTY: Values = Object.fromEntries(FEATURE_NAMES.map((f) => [f, ""]));
@@ -26,28 +28,6 @@ function validateOne(raw: string): string | null {
   return null;
 }
 
-/** Read 30 values from CSV text: a header row of feature names, a raw wdbc.data row (id, B/M, 30 values) or 30 numbers. */
-function parseCsv(text: string): { values?: number[]; error?: string } {
-  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  if (!lines.length) return { error: "The file is empty." };
-  const split = (l: string) => l.split(/[,;\t]/).map((t) => t.trim().replace(/^"|"$/g, ""));
-  const header = split(lines[0]);
-  if (header.some((h) => FEATURE_NAMES.includes(h))) {
-    const row = lines[1] ? split(lines[1]) : [];
-    const missing = FEATURE_NAMES.filter((f) => !header.includes(f));
-    if (missing.length) return { error: `Header is missing: ${missing.slice(0, 4).join(", ")}${missing.length > 4 ? "…" : ""}` };
-    return { values: FEATURE_NAMES.map((f) => Number(row[header.indexOf(f)])) };
-  }
-  for (const l of lines) {
-    const t = split(l).filter((x) => x !== "");
-    if (t.length === 32 && /^[BM]$/i.test(t[1])) return { values: t.slice(2).map(Number) };
-    if (t.length === 30) return { values: t.map(Number) };
-  }
-  const all = lines.flatMap((l) => split(l)).filter((x) => x !== "");
-  if (all.length === 30) return { values: all.map(Number) };
-  return { error: `Expected 30 values (or a header row with the 30 feature names); found ${all.length}.` };
-}
-
 export default function Predict() {
   const navigate = useNavigate();
   const { health, info } = useBackend();
@@ -56,10 +36,10 @@ export default function Predict() {
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
   const [tab, setTab] = useState<GroupKey>("mean");
+  const [mode, setMode] = useState<"numbers" | "image">("numbers");
   const [source, setSource] = useState("manual entry");
   const [chip, setChip] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [slow, setSlow] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const [loadingExample, setLoadingExample] = useState(false);
   const [pasteText, setPasteText] = useState("");
@@ -67,8 +47,6 @@ export default function Predict() {
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const fileRef = useRef<HTMLInputElement>(null);
-  const slowTimer = useRef<number>();
-  useEffect(() => () => window.clearTimeout(slowTimer.current), []);
 
   const ranges = useMemo(() => Object.fromEntries((info.data?.features ?? []).map((f) => [f.name, f.train_range])), [info.data]);
   const errors = useMemo(() => {
@@ -129,9 +107,9 @@ export default function Predict() {
   };
 
   const applyPaste = () => {
-    const parts = pasteText.split(/[\s,;\t]+/).filter(Boolean);
-    if (parts.length !== 30) { setInputError(`Expected 30 values in the standard order, found ${parts.length}.`); return; }
-    fill(parts.map(Number), "pasted values");
+    const parsed = parsePaste(pasteText);
+    if (parsed.error) { setInputError(parsed.error); return; }
+    fill(parsed.values!, "pasted values");
     setPasteText("");
   };
 
@@ -146,8 +124,7 @@ export default function Predict() {
       return;
     }
     const features: Features = Object.fromEntries(FEATURE_NAMES.map((f) => [f, Number(values[f])]));
-    setSubmitting(true); setSlow(false);
-    slowTimer.current = window.setTimeout(() => setSlow(true), 5000);
+    setSubmitting(true);
     try {
       const [prediction, comparison, samples] = await Promise.all([
         api.predict(features), api.compareModels(features).catch(() => null), getTestSamples().catch(() => [] as TestSample[]),
@@ -164,7 +141,7 @@ export default function Predict() {
         apiErr.details.forEach((d) => { const f = d.field.replace(/^features\./, ""); if (FEATURE_NAMES.includes(f)) map[f] = d.message; });
         setServerErrors(map);
       }
-    } finally { window.clearTimeout(slowTimer.current); setSubmitting(false); setSlow(false); }
+    } finally { setSubmitting(false); }
   };
 
   const onTabKey = (e: KeyboardEvent, i: number) => {
@@ -178,13 +155,19 @@ export default function Predict() {
       <PageHeader title="Predict" subtitle="Enter the 30 WDBC cell measurements. The result is a research classification, not a diagnosis." />
 
       <div className="inline-flex rounded-btn border border-card-line bg-card p-1 shadow-soft" role="tablist" aria-label="Input type">
-        <span role="tab" aria-selected="true" className="rounded-[10px] bg-brand px-4 py-2 text-sm font-semibold text-white">Numbers (30 values)</span>
-        <Link role="tab" aria-selected="false" to="/image-research" className="focus-ring rounded-[10px] px-4 py-2 text-sm font-medium text-ink-muted hover:text-ink">Image</Link>
+        {(["numbers", "image"] as const).map((m) => (
+          <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => setMode(m)}
+            className={cx("focus-ring rounded-[10px] px-4 py-2 text-sm", mode === m ? "bg-brand font-semibold text-white" : "font-medium text-ink-muted hover:text-ink")}>
+            {m === "numbers" ? "Numbers (30 values)" : "Image"}
+          </button>
+        ))}
       </div>
+
+      {mode === "image" && <ImageFlow />}
 
       {health.error && <ErrorState error={health.error} onRetry={health.reload} />}
 
-      <form onSubmit={onSubmit} noValidate className="space-y-6">
+      <form onSubmit={onSubmit} noValidate className="space-y-6" hidden={mode !== "numbers"}>
         <Card title="Enter the 30 values" subtitle={<>Source: <span className="text-ink">{source}</span></>}>
           <div className="grid gap-4 lg:grid-cols-3">
             <div className="rounded-btn border border-card-line p-4">
@@ -262,7 +245,6 @@ export default function Predict() {
             </Button>
             <Button type="button" variant="ghost" onClick={clearAll}><Eraser className="h-4 w-4" aria-hidden /> Clear</Button>
           </div>
-          {slow && <p role="status" className="text-sm text-status-warntext">Waking up the server, this can take up to 50 seconds</p>}
           {!ready && health.data && <p className="text-sm text-status-warntext">The backend has no trained models loaded.</p>}
           {submitAttempted && Object.keys(errors).length > 0 && (
             <p className="text-sm text-status-danger" role="alert">{Object.keys(errors).length} field(s) need attention before submitting.</p>

@@ -90,6 +90,11 @@ class ModelRegistry:
         self.warning_evaluation = json.loads(eval_path.read_text()) if eval_path.exists() else None
         cmp_path = models_dir / "model_comparison.json"
         self.model_comparison = json.loads(cmp_path.read_text()) if cmp_path.exists() else None
+        if self.model_comparison is not None:
+            from app.config import COMPARISON_FOLDS, COMPARISON_REPEATS
+            # Structured design, so clients can describe the method without hard-coding numbers.
+            self.model_comparison["design"] = {"repeats": COMPARISON_REPEATS, "folds": COMPARISON_FOLDS,
+                                               "n_train_samples": int(len(Xt))}
 
     def mahalanobis(self, X: np.ndarray) -> np.ndarray:
         Z = (np.atleast_2d(X) - self._mu) / self._sd

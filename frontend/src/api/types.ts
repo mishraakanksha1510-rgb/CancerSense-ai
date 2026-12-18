@@ -9,6 +9,7 @@ export interface Health {
   models_ready: boolean;
   api_version: string;
   chatbot: { provider: string; enabled: boolean; model: string | null; fallback: string };
+  assistant?: AssistantStatus;
   primary_model?: ModelName;
   models_loaded?: ModelName[];
   model_version?: string;
@@ -18,8 +19,38 @@ export interface Health {
 export interface TestSample { dataset_row: number; label: "benign" | "malignant"; features: Features }
 export interface TestSamples { count: number; note: string; samples: TestSample[] }
 
+export interface AssistantStatus { mode: "llm" | "knowledge_base"; enabled: boolean; provider: string; model: string | null; rate_limit_per_minute: number }
+
+export interface ResultContext {
+  primary_model: string | null;
+  reliability: string | null;
+  model_probabilities: { model: string; label: string; probability_malignant: number | null }[];
+  checks_fired: { id: string; title: string; message: string }[];
+  top_shap: { feature: string; shap_value: number; direction: "malignant" | "benign" }[];
+  test_sample_label: string | null;
+}
+
+export interface AssistantMeta {
+  mode: "llm" | "knowledge_base";
+  sources: { id: string; title: string; url: string }[];
+  safety_flags: string[];
+  disclaimer: string;
+  suggested_questions: string[];
+  used_result_context: boolean;
+}
+
+/** Only ever filled from a real image model's response (none exists today). */
+export interface ImagePrediction {
+  label: string;
+  probability: number;
+  gradcam_png_base64: string;
+  warnings: string[];
+}
+
 export interface ImageResearchStatus {
-  model_available: false;
+  model_available: boolean;
+  image_model_enabled?: boolean;
+  not_available_message?: string;
   reason: string;
   requirements_before_a_model: string[];
   candidate_public_datasets_to_evaluate: { name: string; note: string }[];
@@ -30,10 +61,11 @@ export interface ImageResearchStatus {
 
 export interface ImagePreprocessResult {
   status: string;
-  model_available: false;
+  model_available: boolean;
   prediction: null;
   message: string;
   original: { format: string; width: number; height: number; mode: string; size_bytes: number };
+  checks?: { signature_verified: boolean; decoded_in_full: boolean; width: number; height: number; under_size_limit: boolean; max_upload_mb: number; stored: boolean };
   preprocessing: { steps: string[]; output_shape: number[]; intensity: { mean: number; std: number; min: number; max: number } };
   preview_png_base64: string;
   metadata_removed: boolean;
@@ -108,6 +140,7 @@ export interface TestMetrics {
 
 export interface ModelComparisonStudy {
   protocol: string;
+  design?: { repeats: number; folds: number; n_train_samples: number };
   cv: Record<ModelName, Record<string, MeanStd> & {
     ece_per_repeat: MeanStd;
     oof_false_negatives_per_repeat: { mean: number; min: number; max: number };

@@ -53,6 +53,15 @@ export default function ModelComparison() {
   const models = MODEL_ORDER.filter((m) => d.test[m]);
   const [lo, hi] = wilson(t.confusion_matrix.tp, t.confusion_matrix.tp + t.confusion_matrix.fn);
   const paired = d.model_comparison?.paired_svm_minus_lr;
+  // CV recall: repeated cross-validation when the backend provides it, else the single 5-fold tuning CV.
+  const rep = d.model_comparison?.cv;
+  const design = d.model_comparison?.design;
+  const cvRecall = (m: ModelName) => rep?.[m]?.recall
+    ? `${metric(rep[m].recall.mean)} ± ${rep[m].recall.std.toFixed(3)}`
+    : metric(d.cross_validation_train[m].recall.mean);
+  const cvNote = rep && design
+    ? `CV recall: mean ± SD over ${design.repeats} repeats of ${design.folds}-fold cross-validation on the ${design.n_train_samples} training samples.`
+    : "CV recall: mean of the 5-fold cross-validation used for tuning on the training samples.";
   const tied = paired?.recall && paired?.roc_auc
     && Math.abs(paired.recall.mean_diff) < paired.recall.std_diff && Math.abs(paired.roc_auc.mean_diff) < paired.roc_auc.std_diff;
 
@@ -84,12 +93,13 @@ export default function ModelComparison() {
                     </td>
                     <td>{d.test[m].false_negatives}</td>
                     <td>{d.test[m].false_positives}</td>
-                    <td>{metric(d.cross_validation_train[m].recall.mean)}</td>
+                    <td>{cvRecall(m)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          <p className="mt-3 text-xs text-ink-muted">{cvNote}</p>
         </Card>
       </div>
 

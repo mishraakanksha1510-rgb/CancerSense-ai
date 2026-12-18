@@ -66,7 +66,7 @@ function ResultView({ a }: { a: Analysis }) {
     <div className="space-y-6">
       <PageHeader
         title="Result"
-        subtitle={a.testSample ? "Test sample · not used for training" : "Your input"}
+        subtitle={a.testSample ? <>Test sample · never seen in training · actual label: <strong className="text-ink">{a.testSample.label}</strong></> : "Your input"}
         actions={<>
           <Button onClick={onPdf} loading={busy}><Download className="h-4 w-4" aria-hidden /> Download PDF report</Button>
           <ButtonLink to="/explain" variant="secondary"><Sparkles className="h-4 w-4" aria-hidden /> Explain</ButtonLink>
